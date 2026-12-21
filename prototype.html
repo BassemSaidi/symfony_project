@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Centralisez vos demandes, planifiez les interventions et suivez vos techniciens, votre matériel et vos factures.">
+    <meta name="theme-color" content="#0b1f36">
+    <title>Intervenio — Gestion des interventions techniques</title>
+    <link href="public/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="public/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="public/css/landing.css">
+    <link rel="stylesheet" href="public/css/auth-modal.css">
+    
+</head>
+<body>
+    
+<nav class="navbar navbar-expand-lg navbar-light fixed-top site-nav" id="siteNav">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#accueil">
+            <img class="brand-logo" src="public/images/logo.png" alt="Intervenio — Gestion intelligente des interventions techniques">
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Ouvrir le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="#solution">La solution</a></li>
+                <li class="nav-item"><a class="nav-link" href="#fonctionnalites">Fonctionnalités</a></li>
+                <li class="nav-item"><a class="nav-link" href="#processus">Comment ça marche</a></li>
+                <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                <li class="nav-item ms-lg-2"><button type="button" class="nav-link auth-nav-login" data-auth-open="login">Connexion</button></li>
+                <li class="nav-item"><button type="button" class="btn btn-nav" data-auth-open="register">Inscription <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i></button></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="hero-section" id="accueil">
+    <div class="hero-overlay"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-100 py-5">
+            <div class="col-lg-7 col-xl-6">
+                <div class="eyebrow light-eyebrow"><span></span> LA MAINTENANCE, ENFIN MAÎTRISÉE</div>
+                <h1>Chaque intervention<br>mérite un <em>suivi parfait.</em></h1>
+                <p class="hero-lead">De la première demande à la facture finale, pilotez vos interventions techniques depuis une plateforme unique, claire et efficace.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <button type="button" class="btn btn-primary btn-lg px-4" data-auth-open="register">Créer un compte <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+                    <a class="btn btn-ghost btn-lg" href="#solution"><i class="bi bi-play-circle me-2"></i> Explorer la plateforme</a>
+                </div>
+                <div class="hero-proof mt-5">
+                    <div class="proof-avatars"><span>AD</span><span>TE</span><span>CL</span></div>
+                    <div><strong>Une équipe, un seul espace.</strong><small>Gestionnaires · Clients · Techniciens</small></div>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-floating-card">
+                    <div class="floating-icon"><i class="bi bi-check2-circle"></i></div>
+                    <div><strong>Intervention suivie</strong><span>Statut mis à jour</span></div>
+                    <span class="live-dot"></span>
+                </div>
+                <div class="hero-note"><i class="bi bi-shield-check"></i><span>Une vision claire<br>à chaque étape.</span></div>
+            </div>
+        </div>
+        <a class="scroll-cue" href="#solution"><span>Défiler pour découvrir</span><i class="bi bi-arrow-down"></i></a>
+    </div>
+</header>
+
+<section class="trust-strip">
+    <div class="container">
+        <div class="row align-items-center gy-3">
+            <div class="col-lg-4"><p class="mb-0">TOUT LE CYCLE D’INTERVENTION,<br><strong>AU MÊME ENDROIT.</strong></p></div>
+            <div class="col-6 col-lg-2"><div class="trust-item"><i class="bi bi-inbox"></i><span>Demandes</span></div></div>
+            <div class="col-6 col-lg-2"><div class="trust-item"><i class="bi bi-calendar2-check"></i><span>Planification</span></div></div>
+            <div class="col-6 col-lg-2"><div class="trust-item"><i class="bi bi-box-seam"></i><span>Matériel</span></div></div>
+            <div class="col-6 col-lg-2"><div class="trust-item"><i class="bi bi-receipt"></i><span>Facturation</span></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space" id="solution">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="section-image-wrap">
+                    <img src="public/images/technician-hero.png" alt="Technicien contrôlant une installation avec une tablette" class="section-image">
+                    <div class="image-caption"><span class="caption-icon"><i class="bi bi-clipboard2-check"></i></span><div><strong>Du signalement à la résolution</strong><small>Un processus transparent et structuré</small></div></div>
+                </div>
+            </div>
+            <div class="col-lg-6 ps-lg-5">
+                <div class="eyebrow"><span></span> UNE GESTION PLUS INTELLIGENTE</div>
+                <h2 class="section-title">Moins de dispersion.<br><em>Plus de maîtrise.</em></h2>
+                <p class="section-lead">Les demandes, les équipes, les pièces et les coûts sont souvent dispersés. Intervenio les rassemble pour donner à chaque acteur les bonnes informations au bon moment.</p>
+                <div class="benefit-list">
+                    <div><i class="bi bi-check-lg"></i><span><strong>Centralisez</strong> toutes les demandes et leur historique.</span></div>
+                    <div><i class="bi bi-check-lg"></i><span><strong>Coordonnez</strong> les affectations et les interventions.</span></div>
+                    <div><i class="bi bi-check-lg"></i><span><strong>Maîtrisez</strong> le matériel consommé et les coûts.</span></div>
+                    <div><i class="bi bi-check-lg"></i><span><strong>Informez</strong> les acteurs grâce aux notifications.</span></div>
+                </div>
+                <a href="#fonctionnalites" class="text-link mt-4">Voir toutes les fonctionnalités <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="metrics-section">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-lg-3"><div class="metric"><strong>01</strong><span>Plateforme centralisée</span></div></div>
+            <div class="col-6 col-lg-3"><div class="metric"><strong>03</strong><span>Profils principaux</span></div></div>
+            <div class="col-6 col-lg-3"><div class="metric"><strong>09</strong><span>Entités métier principales</span></div></div>
+            <div class="col-6 col-lg-3"><div class="metric"><strong>360°</strong><span>Vision du cycle complet</span></div></div>
+        </div>
+        <p class="metrics-footnote">Périmètre fonctionnel présenté dans le projet.</p>
+    </div>
+</section>
+
+<section class="section-space features-section" id="fonctionnalites">
+    <div class="container">
+        <div class="row align-items-end g-4 feature-heading">
+            <div class="col-lg-7">
+                <div class="eyebrow"><span></span> UNE PLATEFORME COMPLÈTE</div>
+                <h2 class="section-title">Tout ce qu’il faut pour<br><em>faire avancer le terrain.</em></h2>
+            </div>
+            <div class="col-lg-5">
+                <p class="section-lead">Des outils simples pour organiser le travail, suivre l’exécution et garder le contrôle sur les opérations.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4"><article class="feature-card"><div class="feature-icon blue"><i class="bi bi-clipboard-plus"></i></div><h3>Demandes d’intervention</h3><p>Créez une demande, décrivez le besoin et consultez son avancement à tout moment.</p><span class="feature-number">01</span></article></div>
+            <div class="col-md-6 col-lg-4"><article class="feature-card"><div class="feature-icon orange"><i class="bi bi-person-gear"></i></div><h3>Affectation & planning</h3><p>Assignez le bon technicien et organisez les interventions selon les priorités.</p><span class="feature-number">02</span></article></div>
+            <div class="col-md-6 col-lg-4"><article class="feature-card"><div class="feature-icon green"><i class="bi bi-arrow-repeat"></i></div><h3>Suivi des statuts</h3><p>Suivez le cycle de traitement, de la demande initiale jusqu’à sa clôture.</p><span class="feature-number">03</span></article></div>
+            <div class="col-md-6 col-lg-4"><article class="feature-card"><div class="feature-icon purple"><i class="bi bi-box-seam"></i></div><h3>Matériel & stock</h3><p>Enregistrez les pièces utilisées, les quantités et les mouvements de stock.</p><span class="feature-number">04</span></article></div>
+            <div class="col-md-6 col-lg-4"><article class="feature-card"><div class="feature-icon cyan"><i class="bi bi-calculator"></i></div><h3>Coûts & factures PDF</h3><p>Calculez les dépenses de matériel et de main-d’œuvre, puis préparez la facture.</p><span class="feature-number">05</span></article></div>
+            <div class="col-md-6 col-lg-4"><article class="feature-card"><div class="feature-icon rose"><i class="bi bi-bell"></i></div><h3>Notifications</h3><p>Gardez les clients, gestionnaires et techniciens informés des changements.</p><span class="feature-number">06</span></article></div>
+        </div>
+    </div>
+</section>
+
+<section class="workflow-section section-space" id="processus">
+    <div class="container">
+        <div class="row align-items-end mb-5 gy-3">
+            <div class="col-lg-7"><div class="eyebrow light-eyebrow"><span></span> UN PARCOURS FLUIDE</div><h2 class="section-title text-white">Une intervention.<br><em>Quatre étapes maîtrisées.</em></h2></div>
+            <div class="col-lg-5"><p class="workflow-intro">Chaque étape est tracée pour que chacun sache quoi faire, quand le faire et où trouver l’information.</p></div>
+        </div>
+        <div class="row g-4 workflow-grid">
+            <div class="col-md-6 col-lg-3"><div class="workflow-card"><span class="step-index">01</span><i class="bi bi-send"></i><h3>La demande</h3><p>Le client décrit son besoin et soumet une demande d’intervention.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="workflow-card"><span class="step-index">02</span><i class="bi bi-calendar2-week"></i><h3>L’organisation</h3><p>Le gestionnaire qualifie la demande et affecte un technicien.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="workflow-card"><span class="step-index">03</span><i class="bi bi-wrench-adjustable"></i><h3>L’intervention</h3><p>Le technicien réalise le travail, renseigne le rapport et le matériel.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="workflow-card"><span class="step-index">04</span><i class="bi bi-file-earmark-pdf"></i><h3>La clôture</h3><p>Le coût est calculé, la facture préparée et les acteurs notifiés.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space dashboard-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <div class="eyebrow"><span></span> UNE VISION À 360°</div>
+                <h2 class="section-title">Gardez le contrôle,<br><em>sans perdre le fil.</em></h2>
+                <p class="section-lead">Un espace de pilotage pensé pour aider le gestionnaire à visualiser les demandes, repérer les urgences et suivre l’activité.</p>
+                <ul class="dashboard-points">
+                    <li><i class="bi bi-check-circle-fill"></i> Vue synthétique des interventions</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Priorités et statuts identifiables</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Accès rapide aux informations utiles</li>
+                </ul>
+            </div>
+            <div class="col-lg-7">
+                <div class="dashboard-mockup">
+                    <div class="mock-topbar"><div class="mock-brand"><span></span> intervenio</div><div class="mock-user"><i class="bi bi-bell"></i><span>BS</span></div></div>
+                    <div class="mock-body">
+                        <aside class="mock-sidebar"><span class="active"><i class="bi bi-grid"></i></span><span><i class="bi bi-clipboard"></i></span><span><i class="bi bi-people"></i></span><span><i class="bi bi-box"></i></span><span><i class="bi bi-receipt"></i></span></aside>
+                        <div class="mock-content">
+                            <div class="d-flex justify-content-between align-items-center"><div><small>ESPACE GESTIONNAIRE</small><h4>Vue d’ensemble</h4></div><span class="mock-date">Aujourd’hui <i class="bi bi-chevron-down"></i></span></div>
+                            <div class="row g-2 mock-stats"><div class="col-4"><div><small>Demandes</small><b>24</b><i class="bi bi-inbox"></i></div></div><div class="col-4"><div><small>En cours</small><b>08</b><i class="bi bi-arrow-repeat"></i></div></div><div class="col-4"><div><small>Terminées</small><b>16</b><i class="bi bi-check2-circle"></i></div></div></div>
+                            <div class="mock-table"><div class="d-flex justify-content-between"><strong>Interventions récentes</strong><small>Voir tout <i class="bi bi-arrow-right"></i></small></div>
+                                <div class="mock-row"><span class="mock-avatar a1">EL</span><span class="mock-task">Panne électrique<small>INT-024 · Priorité haute</small></span><span class="status-pill progress">En cours</span></div>
+                                <div class="mock-row"><span class="mock-avatar a2">MK</span><span class="mock-task">Entretien climatisation<small>INT-023 · Priorité normale</small></span><span class="status-pill planned">Planifiée</span></div>
+                                <div class="mock-row"><span class="mock-avatar a3">SA</span><span class="mock-task">Réparation plomberie<small>INT-022 · Priorité normale</small></span><span class="status-pill done">Terminée</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mock-shadow-card"><i class="bi bi-graph-up-arrow"></i><span><b>Suivi simplifié</b><small>Les informations essentielles réunies.</small></span></div>
+                </div>
+                <p class="mock-disclaimer">Aperçu illustratif de l’interface — données fictives.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="roles-section section-space">
+    <div class="container">
+        <div class="text-center section-heading mx-auto"><div class="eyebrow justify-content-center"><span></span> POUR CHAQUE ACTEUR <span></span></div><h2 class="section-title">Le bon outil pour<br><em>chaque responsabilité.</em></h2></div>
+        <div class="row g-4 mt-3">
+            <div class="col-md-4"><div class="role-card"><div class="role-icon"><i class="bi bi-person-lock"></i></div><h3>Administrateur</h3><p>Gère les utilisateurs, les rôles, les catégories et supervise l’activité.</p><span>Administration & pilotage</span></div></div>
+            <div class="col-md-4"><div class="role-card featured-role"><div class="role-icon"><i class="bi bi-person"></i></div><h3>Client</h3><p>Crée ses demandes, suit leur statut et consulte son historique.</p><span>Demande & transparence</span></div></div>
+            <div class="col-md-4"><div class="role-card"><div class="role-icon"><i class="bi bi-person-gear"></i></div><h3>Technicien</h3><p>Consulte son planning, réalise les interventions et renseigne les rapports.</p><span>Terrain & exécution</span></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="faq-section section-space" id="faq">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4"><div class="eyebrow"><span></span> QUESTIONS FRÉQUENTES</div><h2 class="section-title">Vous voulez<br><em>en savoir plus ?</em></h2><p class="section-lead">Quelques réponses pour mieux comprendre le fonctionnement de la plateforme.</p></div>
+            <div class="col-lg-8">
+                <div class="accordion custom-accordion" id="faqAccordion">
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true">Qui peut utiliser la plateforme ?</button></h3><div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body">La plateforme distingue trois acteurs principaux : l’administrateur ou gestionnaire, le client et le technicien. Chaque profil accède aux fonctions correspondant à son rôle.</div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">Peut-on suivre une intervention de bout en bout ?</button></h3><div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Oui. Le parcours couvre la création de la demande, l’affectation, la planification, l’exécution, la mise à jour du statut et la clôture.</div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">Comment le matériel utilisé est-il suivi ?</button></h3><div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Le matériel consommé est associé à l’intervention avec une quantité et un prix unitaire afin de contribuer au calcul du coût.</div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">La plateforme prévoit-elle la facturation ?</button></h3><div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Le périmètre prévoit le calcul des coûts de matériel et de main-d’œuvre ainsi que la génération d’une facture au format PDF.</div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="contact-cta" id="contact">
+    <div class="container">
+        <div class="cta-inner">
+            <div><div class="eyebrow light-eyebrow"><span></span> PRÊT À MIEUX VOUS ORGANISER ?</div><h2>Faites de chaque intervention<br>une opération <em>maîtrisée.</em></h2><p>Une plateforme. Trois acteurs. Un suivi plus clair.</p></div>
+            <a class="btn btn-light btn-lg" href="mailto:contact@intervenio.example?subject=Demande%20d'information%20Intervenio">Parlons de votre besoin <i class="bi bi-arrow-up-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="row gy-4 align-items-center">
+            <div class="col-lg-5"><a class="navbar-brand d-inline-flex align-items-center" href="#accueil"><img class="brand-logo" src="public/images/logo.png" alt="Intervenio — Gestion intelligente des interventions techniques"></a><p class="footer-description">La gestion des interventions techniques, plus simple et plus transparente.</p></div>
+            <div class="col-lg-4"><div class="footer-links"><a href="#solution">La solution</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#processus">Processus</a><a href="#faq">FAQ</a></div></div>
+            <div class="col-lg-3 text-lg-end"><a href="#accueil" class="back-top">Retour en haut <i class="bi bi-arrow-up"></i></a></div>
+        </div>
+        <div class="footer-bottom"><span>© 2026 Intervenio. Tous droits réservés.</span><span>Conçu avec Symfony & Bootstrap.</span></div>
+    </div>
+</footer>
+<dialog class="auth-dialog" id="authDialog" aria-labelledby="auth-title" aria-describedby="auth-description">
+    <div class="auth-dialog-shell">
+        <aside class="auth-dialog-visual" aria-label="Intervenio">
+            <img class="auth-dialog-photo" src="public/images/technician-hero.png" alt="Technicien inspectant une installation à l'aide d'une tablette">
+            <div class="auth-dialog-shade"></div>
+            <div class="auth-dialog-brand">Intervenio<span>.</span></div>
+            <div class="auth-dialog-caption">
+                <h2>Une gestion maîtrisée.</h2>
+                <p>Vos interventions, de la demande à la résolution.</p>
+            </div>
+        </aside>
+        <section class="auth-dialog-panel">
+            <button class="auth-close" type="button" aria-label="Fermer la fenêtre" data-auth-close><span aria-hidden="true">×</span></button>
+            <div class="auth-panel-main">
+                <div class="auth-mode" aria-label="Choisir le formulaire">
+                    <button type="button" data-auth-mode="login" aria-pressed="true" aria-controls="demoLogin">Connexion</button>
+                    <button type="button" data-auth-mode="register" aria-pressed="false" aria-controls="demoRegister">Inscription</button>
+                </div>
+                <div class="auth-dialog-heading">
+                    <h2 id="auth-title">Bon retour.</h2>
+                    <p id="auth-description">Accédez à votre espace Intervenio.</p>
+                </div>
+                <p class="auth-demo-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Démonstration locale : aucune donnée n’est envoyée ni enregistrée.</p>
+                <form id="demoLogin" class="auth-demo-form" method="dialog" autocomplete="off">
+                    <div class="auth-field">
+                        <label for="demo-login-email">Adresse e-mail</label>
+                        <input type="email" id="demo-login-email" required maxlength="180" placeholder="client@exemple.test" autocomplete="off">
+                    </div>
+                    <div class="auth-field">
+                        <label for="demo-login-password">Mot de passe</label>
+                        <div class="auth-password">
+                            <input type="password" id="demo-login-password" required placeholder="Mot de passe fictif" autocomplete="off">
+                            <button type="button" class="auth-toggle-password" data-password-target="demo-login-password" aria-controls="demo-login-password" aria-pressed="false" aria-label="Afficher le mot de passe"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <button class="auth-primary" type="submit">Se connecter <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                    <button class="auth-demo-fill" type="button" data-auth-fill="login">Utiliser des données fictives</button>
+                </form>
+                <form id="demoRegister" class="auth-demo-form" method="dialog" autocomplete="off" hidden>
+                    <div class="auth-field">
+                        <label for="demo-register-name">Nom complet</label>
+                        <input type="text" id="demo-register-name" required maxlength="120" placeholder="Prénom et nom" autocomplete="off">
+                    </div>
+                    <div class="auth-field">
+                        <label for="demo-register-email">Adresse e-mail</label>
+                        <input type="email" id="demo-register-email" required maxlength="180" placeholder="client@exemple.test" autocomplete="off">
+                    </div>
+                    <div class="auth-field">
+                        <label for="demo-register-password">Mot de passe</label>
+                        <div class="auth-password">
+                            <input type="password" id="demo-register-password" minlength="12" maxlength="128" required placeholder="Au moins 12 caractères" autocomplete="off">
+                            <button type="button" class="auth-toggle-password" data-password-target="demo-register-password" aria-controls="demo-register-password" aria-pressed="false" aria-label="Afficher le mot de passe"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label for="demo-register-confirm">Confirmer le mot de passe</label>
+                        <div class="auth-password">
+                            <input type="password" id="demo-register-confirm" minlength="12" maxlength="128" required placeholder="Répétez le mot de passe" autocomplete="off">
+                            <button type="button" class="auth-toggle-password" data-password-target="demo-register-confirm" aria-controls="demo-register-confirm" aria-pressed="false" aria-label="Afficher le mot de passe"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <button class="auth-primary" type="submit">Créer mon compte <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                    <button class="auth-demo-fill" type="button" data-auth-fill="register">Utiliser des données fictives</button>
+                </form>
+                <div id="auth-result" class="auth-result" role="status" aria-live="polite" hidden></div>
+                <p class="auth-dialog-footer">Besoin d’un autre formulaire ? <button type="button" id="auth-switch" class="auth-text-button" data-auth-switch>Créer un compte</button></p>
+            </div>
+        </section>
+    </div>
+</dialog>
+
+<noscript><p class="container py-3">Activez JavaScript pour tester les formulaires de démonstration.</p></noscript>
+
+    <script src="public/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="public/js/landing.js"></script>
+    <script src="public/js/auth-modal.js"></script>
+    
+</body>
+</html>

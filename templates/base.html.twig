@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Centralisez vos demandes, planifiez les interventions et suivez vos techniciens, votre matériel et vos factures.">
+    <meta name="theme-color" content="#0b1f36">
+    <title>{{ page_title|default('Intervenio — Gestion des interventions') }}</title>
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/auth-modal.css') }}?v=9">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    {% block body %}{% endblock %}
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/landing.js') }}"></script>
+    <script src="{{ asset('js/auth-modal.js') }}"></script>
+    {% block javascripts %}{% endblock %}
+</body>
+</html>
