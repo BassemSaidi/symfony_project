@@ -1,14 +1,12 @@
-/.env.local
-/.env.*.local
-/var/
-/vendor/
+### Fichiers d'environnement ###
+.env
+.env.*
 
-###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
+### Symfony ###
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
 /vendor/
-###< symfony/framework-bundle ###
+
+### Node.js ###
+/node_modules/
