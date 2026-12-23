@@ -1,0 +1,44 @@
+:root{--navy:#102940;--teal:#007668;--line:#dbe4ec}
+body{background:#f3f7fa;color:var(--navy);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{width:min(1160px,92%);margin:auto}header{background:var(--navy);color:#c7d8e8;padding:17px 0;font-size:13px}
+a{color:var(--teal);text-decoration:none;font-weight:600}header a{color:white}.brand{font-size:25px;letter-spacing:-1px;font-weight:800}.brand span{color:#4dd8bb}
+main{padding:44px 0}h1,h2{font-weight:720;letter-spacing:-.035em}h1{font-size:clamp(28px,4vw,38px)}h2{font-size:21px;margin-bottom:22px}
+p,small,.muted{color:#536980}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--teal);margin-bottom:9px}
+.grid{display:grid;grid-template-columns:345px minmax(0,1fr);gap:24px;align-items:start;margin-top:27px}
+.panel{background:white;box-shadow:0 6px 24px #10294007;border:1px solid var(--line);border-radius:18px;padding:26px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:16px}.form-control,.form-select{margin-top:6px;font-size:15px;padding:11px;border-radius:9px;border-color:#ccd8e2}
+.cta{display:block;width:100%;border:none;background:var(--teal);color:white;border-radius:10px;text-align:center;padding:13px;font-weight:650}
+.cta:hover{background:#00584e;color:white}.note{padding:13px 16px;background:#e8f2fc;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+th,td{padding:13px 9px;border-bottom:1px solid var(--line);font-size:14px}th{color:#60758b;font-size:12px}td:first-child{overflow-wrap:anywhere;min-width:160px}
+.tag{font-size:12px;border-radius:8px;padding:5px 9px;background:#edf1f6;color:#475a70;white-space:nowrap;font-weight:600}.accepted{background:#dff6ed;color:#086b4c}.pending{background:#fff3d5;color:#885207}
+.link{color:#ab3847;border:none;background:none;padding:0;font-weight:600}.solo{max-width:550px;margin:1vh auto;padding:clamp(22px,4vw,40px)}.solo h1{font-size:30px}
+.empty{padding:42px 5px;text-align:center}.empty i{font-size:36px;color:var(--teal)}
+.activation-card{max-width:680px;margin:12px auto;padding:clamp(24px,5vw,48px);border-radius:24px;box-shadow:0 20px 60px #10294012}
+.activation-heading{text-align:center}
+.activation-icon{width:58px;height:58px;margin:0 auto 17px;display:grid;place-items:center;border-radius:18px;background:#e5f5f2;color:var(--teal);font-size:26px}
+.activation-heading .eyebrow{margin-bottom:8px}
+.activation-card h1{font-size:clamp(29px,4vw,36px);margin-bottom:10px}
+.activation-intro{max-width:430px;margin:0 auto 26px}
+.invite-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 25px;padding:17px;background:#f5f8fb;border:1px solid #e6edf2;border-radius:14px}
+.summary-item{display:flex;align-items:center;gap:11px;min-width:0}
+.summary-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:white;border:1px solid var(--line);border-radius:10px;color:var(--teal)}
+.summary-item>div{min-width:0}
+.summary-label{display:block;color:#6b7e90;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.summary-item strong{display:block;color:var(--navy);font-size:14px;overflow-wrap:anywhere}
+.invite-expiry{grid-column:1/-1;padding-top:12px;border-top:1px solid #e1e9ef;color:#536980;font-size:12px}
+.activation-error{display:flex;align-items:flex-start}
+.activation-form{margin-top:5px}
+.activation-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.activation-form label{margin-bottom:17px}
+.activation-form .form-control{min-height:48px;padding:12px 14px;border-color:#cfdbe5;box-shadow:0 1px 2px #10294008;transition:border-color .15s ease,box-shadow .15s ease}
+.activation-form .form-control:focus{border-color:var(--teal);box-shadow:0 0 0 3px #0076681c}
+.activation-form .form-control::placeholder{color:#9aa9b6;font-size:14px}
+.password-hint{display:block;margin-top:8px;color:#60758b;font-size:12px}
+.activation-submit{min-height:50px;margin-top:4px;box-shadow:0 6px 14px #00766826;transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+.activation-submit:hover{transform:translateY(-1px);box-shadow:0 9px 18px #00766830}
+.activation-footnote{margin:18px 0 0;text-align:center;font-size:12px}
+.activation-footnote i{color:var(--teal)}
+.success-icon{background:#e2f6ed;color:#16805a}
+.unavailable-icon{background:#fff2df;color:#a5650c}
+@media(max-width:920px){.grid{grid-template-columns:1fr}main{padding:26px 0}.panel:not(.activation-card){padding:20px}header .wrap>span{display:none}}
+@media(max-width:575px){.activation-card{margin:0 auto;padding:25px 20px;border-radius:18px}.activation-fields,.invite-summary{grid-template-columns:1fr}.invite-expiry{grid-column:auto}.activation-intro{margin-bottom:22px}}

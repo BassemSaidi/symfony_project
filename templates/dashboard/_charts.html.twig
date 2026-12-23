@@ -1,0 +1,10 @@
+<section id="charts" data-labels="{{ statusLabels|json_encode|e('html_attr') }}" data-charts="{{ charts|json_encode|e('html_attr') }}">
+<div class="flex heading"><h2>Analyse de l’activité</h2><small>{{ periods[filters.period] }}</small></div>
+<div class="graphs">
+{% for key,label in {activity:'Évolution des interventions',states:'Répartition par statut',categories:'Interventions par catégorie · Top 8',invoices:'Facturation mensuelle TTC · TND'} %}
+<article class="panel"><h3>{{ label }}</h3>
+<div class="plot">
+{% if attribute(charts,key) is empty %}<div class="empty"><i class="bi bi-bar-chart"></i>Aucune intervention sur cette période.</div>
+{% else %}<canvas id="{{ key }}" role="img" aria-label="{{ label }}"></canvas>{% endif %}
+</div></article>
+{% endfor %}</div></section>

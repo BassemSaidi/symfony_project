@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{% block title %}Activation{% endblock %} · Intervenio</title>
+<link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+<link rel="stylesheet" href="{{ asset('css/invitations.css') }}">
+</head>
+<body>
+<header><div class="wrap d-flex justify-content-between align-items-center"><a class="brand" href="/">Intervenio<span>.</span></a>
+{% if is_granted('ROLE_ADMIN') %}<a href="{{ path('space_admin') }}"><i class="bi bi-arrow-left"></i> Espace admin</a>{% else %}<span>Gestion des interventions</span>{% endif %}</div></header>
+<main class="wrap">{% block content %}{% endblock %}</main>
+</body></html>

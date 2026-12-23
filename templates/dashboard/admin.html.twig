@@ -1,0 +1,42 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% set title = 'Tableau de bord' %}
+{% set statusLabels = {en_attente:'En attente',en_cours:'En cours',terminee:'Terminée',cloturee:'Clôturée',annulee:'Annulée',planifiee:'Planifiée',affectee:'Affectée'} %}
+{% set name = (app.user.prenom ~ ' ' ~ app.user.nom)|trim ?: 'Administrateur' %}
+{% block scripts %}
+<script defer src="{{ asset('vendor/chart.umd.min.js') }}"></script>
+<script defer src="{{ asset('js/dashboard-charts.js') }}"></script>
+{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' %}{% endblock %}
+{% block content %}
+<section class="welcome flex">
+<div><time datetime="{{ 'now'|date('Y-m-d') }}">{{ 'now'|date('d/m/Y') }}</time>
+<h1>Bonjour{{ app.user.prenom ? ', ' ~ app.user.prenom }} 👋</h1>
+<p>Voici un aperçu de l’activité de votre plateforme Intervenio.</p></div>
+<div class="flex tools">
+<form><label><select aria-label="Période des graphiques" name="period" id="period">
+{% for value,label in periods %}<option value="{{ value }}" {{ filters.period == value ? 'selected' }}>{{ label }}</option>{% endfor %}
+</select></label>
+{% for k,v in filters %}{% if k != 'period' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+</form>
+<a class="primary" href="{{ path('invitations') }}"><i class="bi bi-person-plus"></i>Inviter un utilisateur</a>
+</div></section>
+{% include 'dashboard/_stats.html.twig' %}
+{% include 'dashboard/_charts.html.twig' %}
+{% include 'dashboard/_table.html.twig' %}
+<div class="thirds">
+<section class="panel"><h2>Actions rapides</h2>
+{% for action in [['person-plus','Inviter un client',path('invitations',{role:'client'})],['person-gear','Inviter un technicien',path('invitations',{role:'technicien'})],['envelope','Gérer les invitations',path('invitations')],['clipboard','Consulter les interventions','#interventions'],['people','Consulter les utilisateurs',null],['boxes','Consulter le stock',null]] %}
+{% if action[2] %}<a class="item" href="{{ action[2] }}"><i class="bi bi-{{ action[0] }}"></i>{{ action[1] }}<i class="bi bi-arrow-up-right"></i></a>
+{% else %}<div class="item muted"><i class="bi bi-{{ action[0] }}"></i>{{ action[1] }}<small>À venir</small></div>{% endif %}
+{% endfor %}</section>
+<section class="panel"><h2>Points de vigilance</h2>
+{% for alert in [['Stock critique',stock,'red'],['Interventions non affectées',unassigned,'orange'],['Factures impayées',finance.unpaid,'orange'],['Invitations expirées',invites.expired,'red'],['Invitations en attente',invites.pending,'blue']] %}
+<div class="item {{ alert[1] ? alert[2] : 'green' }}"><i class="bi bi-{{ alert[1] ? 'exclamation-circle' : 'check-circle' }}"></i>{{ alert[0] }}<b>{{ alert[1] }}</b></div>
+{% endfor %}</section>
+<section class="panel" id="notifications"><h2>Mes notifications · {{ unread }}</h2>
+{% for n in notifications %}
+<article class="notice"><strong>{{ n.lu ? '' : '● ' }}{{ n.titre }}</strong><p>{{ n.message }}</p><small>{{ n.created_at|date('d/m/Y à H:i') }}</small></article>
+{% else %}<div class="empty"><i class="bi bi-bell"></i>Aucune notification pour le moment.</div>{% endfor %}
+</section></div>
+{% endblock %}

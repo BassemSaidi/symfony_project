@@ -1,0 +1,15 @@
+<header class="flex">
+<button data-toggle aria-controls="sidebar" aria-label="Menu"><i class="bi bi-layout-sidebar"></i></button>
+<div class="crumb">Administration　/　<strong>{{ title }}</strong></div>
+<form class="search" action="#interventions">
+<i class="bi bi-search"></i><input name="q" type="search" maxlength="80" placeholder="Rechercher une intervention…" aria-label="Rechercher une intervention" value="{{ filters.q }}">
+<input type="hidden" name="period" value="{{ filters.period }}">
+</form>
+<button id="reload" title="Actualiser"><i class="bi bi-arrow-clockwise"></i></button>
+<button id="theme" title="Changer de thème"><i class="bi bi-moon"></i></button>
+<a class="bell" href="#notifications" aria-label="{{ unread }} notifications non lues"><i class="bi bi-bell"></i><sup>{{ unread }}</sup></a>
+<details class="profile"><summary><span class="avatar">{{ name|first|upper }}{{ app.user.prenom ? app.user.nom|first|upper }}</span>
+<span>{{ name }}<small>Administrateur</small></span><i class="bi bi-chevron-down"></i></summary>
+<div class="panel"><div class="item">Mon profil <small>À venir</small></div><div class="item">Paramètres <small>À venir</small></div>
+{% include 'dashboard/_logout.html.twig' %}</div></details>
+</header>

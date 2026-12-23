@@ -15,7 +15,7 @@
                 <li class="nav-item"><a class="nav-link" href="#fonctionnalites">Fonctionnalités</a></li>
                 <li class="nav-item"><a class="nav-link" href="#processus">Comment ça marche</a></li>
                 <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
-                <li class="nav-item ms-lg-2"><button type="button" class="nav-link auth-nav-login " data-auth-open="login">Connexion</button></li>
+                <li class="nav-item ms-lg-2">{% if app.user %}<a class="btn btn-primary nav-account-link" href="{{ path('app_space') }}"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Mon espace</a>{% else %}<button type="button" class="nav-link auth-nav-login" data-auth-open="login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Connexion</button>{% endif %}</li>
             </ul>
         </div>
     </div>
@@ -30,7 +30,7 @@
                 <h1>Chaque intervention<br>mérite un <em>suivi parfait.</em></h1>
                 <p class="hero-lead">De la première demande à la facture finale, pilotez vos interventions techniques depuis une plateforme unique, claire et efficace.</p>
                 <div class="d-flex flex-wrap gap-3 mt-4">
-                    <button type="button" class="btn btn-primary btn-lg px-4" data-auth-open="login">Se connecter <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+                    {% if app.user %}<a class="btn btn-primary" href="{{ path('app_space') }}">Mon espace</a>{% else %}<button type="button" class="btn btn-primary btn-lg px-4" data-auth-open="login">Se connecter <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>{% endif %}
                     <a class="btn btn-ghost btn-lg" href="#solution"><i class="bi bi-play-circle me-2"></i> Explorer la plateforme</a>
                 </div>
                 <div class="hero-proof mt-5">
@@ -219,6 +219,6 @@
         <div class="footer-bottom"><span>© {{ "now"|date("Y") }} Intervenio. Tous droits réservés.</span><span>Conçu avec Symfony & Bootstrap.</span></div>
     </div>
 </footer>
-{% include 'landing/_auth_modal.html.twig' %}
+{% if not app.user %}{% include 'landing/_auth_modal.html.twig' %}{% endif %}
 <noscript><p class="container py-3">Activez JavaScript pour tester les formulaires de démonstration.</p></noscript>
 {% endblock %}

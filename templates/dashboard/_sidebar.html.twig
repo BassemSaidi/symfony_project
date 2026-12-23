@@ -1,0 +1,23 @@
+{% set groups = {
+'Général':[['grid-1x2-fill',title,path('space_admin')]],
+'Utilisateurs':[['people','Gestion des utilisateurs'],['person','Clients'],['person-gear','Techniciens'],['envelope','Invitations',path('invitations')]],
+'Interventions':[['clipboard-check','Toutes les interventions','#interventions'],['tags','Catégories'],['calendar3','Planning'],['diagram-3','Affectations']],
+'Ressources':[['tools','Matériel'],['boxes','Gestion du stock']],
+'Finances':[['receipt','Factures'],['credit-card','Paiements']],
+'Communication':[['bell','Notifications','#notifications']],
+'Paramètres':[['person-circle','Mon profil'],['gear','Paramètres']]
+} %}
+<aside id="sidebar">
+<div class="brand"><img src="{{ asset('images/logo.png') }}" alt="Intervenio"><button data-toggle aria-label="Fermer le menu"><i class="bi bi-x-lg"></i></button></div>
+<nav>
+{% for group,items in groups %}
+<details open><summary>{{ group }}<i class="bi bi-chevron-down"></i></summary>
+{% for entry in items %}
+{% if entry[2] is defined %}<a href="{{ entry[2] }}" {{ entry[1] == title ? 'aria-current="page"' }}><i class="bi bi-{{ entry[0] }}"></i>{{ entry[1] }}</a>
+{% else %}<div><i class="bi bi-{{ entry[0] }}"></i>{{ entry[1] }}<small>À venir</small></div>{% endif %}
+{% endfor %}</details>
+{% endfor %}
+</nav>
+<footer><a href="{{ path('app_home') }}"><i class="bi bi-arrow-left"></i>Retour au site</a>
+{% include 'dashboard/_logout.html.twig' %}</footer>
+</aside><button id="shade" data-toggle aria-label="Fermer la navigation"></button>

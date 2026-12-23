@@ -1,18 +1,12 @@
-/* Prototype strictly client-side. No fetch, storage, cookies or real authentication. */
 (() => {
     'use strict';
     const dialog = document.getElementById('authDialog');
     if (!dialog || typeof dialog.showModal !== 'function') return;
-    const login = document.getElementById('demoLogin');
+    const login = document.getElementById('loginForm');
     const result = document.getElementById('auth-result');
     const byId = (id) => document.getElementById(id);
     let returnFocus = null;
 
-    const setResult = (message) => {
-        result.textContent = message;
-        result.dataset.state = 'success';
-        result.hidden = false;
-    };
     const clearResult = () => {
         result.hidden = true;
         result.textContent = '';
@@ -28,7 +22,7 @@
     };
     const openDialog = (trigger) => {
         if (!dialog.open) returnFocus = trigger;
-        clearResult();
+        if (trigger) clearResult();
         resetPasswordToggles();
         const mobileMenu = byId('mainNav');
         if (mobileMenu && mobileMenu.classList.contains('show') && window.bootstrap) {
@@ -36,7 +30,7 @@
         }
         if (!dialog.open) dialog.showModal();
         document.body.classList.add('auth-dialog-open');
-        byId('demo-login-email').focus({preventScroll:true});
+        byId('login-email').focus({preventScroll:true});
     };
 
     document.querySelectorAll('[data-auth-open]').forEach(button => {
@@ -67,11 +61,5 @@
         });
     });
     login.addEventListener('input', clearResult);
-    login.addEventListener('submit', event => {
-        event.preventDefault();
-        if (!login.reportValidity()) return;
-        setResult('Formulaire de connexion valide (simulation). Aucun compte n’a été authentifié.');
-        byId('demo-login-password').value = '';
-        resetPasswordToggles();
-    });
+    if (dialog.dataset.open === '1') openDialog(null);
 })();

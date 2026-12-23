@@ -1,4 +1,4 @@
-<dialog class="auth-dialog" id="authDialog" aria-labelledby="auth-title" aria-describedby="auth-description">
+<dialog class="auth-dialog" id="authDialog" data-open="{{ open_login or login_error ? '1' : '0' }}" aria-labelledby="auth-title" aria-describedby="auth-description">
     <div class="auth-dialog-shell">
         <section class="auth-dialog-panel">
             <button class="auth-close" type="button" aria-label="Fermer la fenêtre" data-auth-close><i class="bi bi-x-lg" aria-hidden="true"></i></button>
@@ -8,21 +8,22 @@
                     <h2 id="auth-title">Bon retour.</h2>
                     <p id="auth-description">Accédez à votre espace Intervenio.</p>
                 </div>
-                <form id="demoLogin" class="auth-demo-form" method="dialog" autocomplete="off">
+                <form id="loginForm" class="auth-login-form" method="post" action="{{ path('app_login') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
                     <div class="auth-field">
-                        <label for="demo-login-email">Adresse e-mail</label>
-                        <input type="email" id="demo-login-email" required maxlength="180" placeholder="client@exemple.test" autocomplete="off">
+                        <label for="login-email">Adresse e-mail</label>
+                        <input type="email" id="login-email" required maxlength="180" placeholder="client@exemple.test" name="_username" value="{{ last_email }}" autocomplete="username">
                     </div>
                     <div class="auth-field">
-                        <label for="demo-login-password">Mot de passe</label>
+                        <label for="login-password">Mot de passe</label>
                         <div class="auth-password">
-                            <input type="password" id="demo-login-password" required placeholder="Mot de passe fictif" autocomplete="off">
-                            <button type="button" class="auth-toggle-password" data-password-target="demo-login-password" aria-controls="demo-login-password" aria-pressed="false" aria-label="Afficher le mot de passe"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            <input type="password" id="login-password" required placeholder="Mot de passe" name="_password" autocomplete="current-password">
+                            <button type="button" class="auth-toggle-password" data-password-target="login-password" aria-controls="login-password" aria-pressed="false" aria-label="Afficher le mot de passe"><i class="bi bi-eye" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <button class="auth-primary" type="submit">Se connecter <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
                 </form>
-                <div id="auth-result" class="auth-result" role="status" aria-live="polite" hidden></div>
+                <div id="auth-result" class="auth-result" role="alert" data-state="error" {% if not login_error %}hidden{% endif %}>{% if login_error %}Connexion impossible. Vérifiez vos identifiants ou réessayez dans une minute.{% endif %}</div>
             </div>
         </section>
     </div>

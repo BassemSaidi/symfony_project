@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>{{ title }} · Intervenio</title>
+<link rel="icon" href="{{ asset('images/logo.png') }}">
+<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+<link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+<script src="{{ asset('js/dashboard.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</head>
+<body>
+{% block sidebar %}{% endblock %}
+<div class="workspace">
+{% block navbar %}{% endblock %}
+<main>{% block content %}{% endblock %}</main>
+</div>
+</body></html>

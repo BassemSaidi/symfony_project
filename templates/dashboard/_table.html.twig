@@ -1,0 +1,25 @@
+<section class="panel" id="interventions">
+<div class="flex heading"><h2>Dernières interventions · {{ listing.total }}</h2>
+<form class="flex" action="#interventions">
+<input type="hidden" name="period" value="{{ filters.period }}">
+<input name="q" type="search" maxlength="80" value="{{ filters.q }}" placeholder="Référence, titre, client…" aria-label="Filtrer les interventions">
+<select name="status" aria-label="Statut"><option value="">Tous les statuts</option>
+{% for value in statuses|keys %}<option value="{{ value }}" {{ filters.status == value ? 'selected' }}>{{ statusLabels[value] ?? value|replace({'_':' '})|capitalize }}</option>{% endfor %}</select>
+<select name="sort" aria-label="Tri par date"><option value="desc">Plus récentes</option><option value="asc" {{ filters.sort == 'asc' ? 'selected' }}>Plus anciennes</option></select>
+<button title="Rechercher"><i class="bi bi-search"></i></button>
+</form></div>
+{% if listing.rows %}
+<div class="scroll"><table><thead><tr>{% for label in ['Référence','Titre','Client','Catégorie','Technicien','Priorité','Demande','Statut'] %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in listing.rows %}<tr>
+<td>INT-{{ row.id }}</td><td>{{ row.titre }}</td><td>{{ row.client ?: 'Non disponible' }}</td><td>{{ row.categorie }}</td><td>{{ row.technicien ?: 'Non affecté' }}</td><td>P{{ row.priorite }}</td><td>{{ row.date_demande|date('d/m/Y') }}</td>
+<td><span class="badge {{ {en_attente:'orange',en_cours:'blue',terminee:'green',cloturee:'green',annulee:'red'}[row.statut] ?? 'purple' }}">{{ statusLabels[row.statut] ?? row.statut|replace({'_':' '})|capitalize }}</span></td>
+</tr>{% endfor %}</tbody></table></div>
+<div class="flex pages">
+{% if listing.page > 1 %}<a href="{{ path('space_admin',filters|merge({page:listing.page-1})) }}#interventions">← Précédent</a>{% endif %}
+Page {{ listing.page }} sur {{ listing.pages }}
+{% if listing.page < listing.pages %}<a href="{{ path('space_admin',filters|merge({page:listing.page+1})) }}#interventions">Suivant →</a>{% endif %}
+</div>
+{% else %}<div class="empty"><i class="bi bi-inbox"></i>
+{% if filters.q or filters.status %}Aucun résultat pour ces critères.<a href="{{ path('space_admin',{period:filters.period}) }}#interventions">Effacer les filtres</a>
+{% else %}Aucune intervention enregistrée pour le moment.{% endif %}</div>{% endif %}
+</section>

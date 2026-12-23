@@ -1,0 +1,38 @@
+{% extends 'invitation/layout.html.twig' %}
+{% block title %}Invitations{% endblock %}
+{% block content %}
+<div class="eyebrow">ADMINISTRATION / ACCÈS</div>
+<h1>Invitations</h1><p>Chaque personne choisit son mot de passe avant sa première connexion.</p>
+{% for kind, messages in app.flashes %}{% for message in messages %}<div role="alert" class="alert alert-{{ kind == 'ok' ? 'success' : 'danger' }}">{{ message }}</div>{% endfor %}{% endfor %}
+<div class="note"><i class="bi bi-envelope me-2"></i><strong>{{ preview ? 'Aperçu local' : 'Envoi SMTP' }}</strong> · {{ preview ? 'Les messages sont enregistrés dans var/mail-preview.' : 'Les destinataires doivent pouvoir accéder à cette adresse.' }} Liens vers {{ origin }}</div>
+<div class="grid"><section class="panel">
+<h2>Nouvelle invitation</h2>
+<form method="post">
+<input type="hidden" name="_token" value="{{ csrf_token('invite') }}">
+<label>Adresse professionnelle<input class="form-control" name="email" type="email" maxlength="180" required placeholder="nom@entreprise.tn"></label>
+<label>Profil<select class="form-select" name="role" id="profile"><option value="client">Client</option><option value="technicien" {{ app.request.query.get('role') == 'technicien' ? 'selected' }}>Technicien</option></select></label>
+<label>Département<input class="form-control" id="department" name="department" list="departments" required maxlength="80" placeholder="Sélectionner ou saisir"></label>
+<datalist id="departments">{% for item in ['Direction','Finance','Ressources humaines','Achats','Commercial','Juridique','Logistique','IT'] %}<option value="{{ item }}">{% endfor %}</datalist>
+<button class="cta"><i class="bi bi-send me-2"></i>{{ preview ? 'Générer l’aperçu' : 'Envoyer l’invitation' }}</button>
+</form>
+<small class="d-block mt-3"><i class="bi bi-clock"></i> Lien valable 1 heure. Pour renvoyer une invitation, saisissez à nouveau l’adresse. Le nouveau lien remplace le précédent.</small>
+</section><section class="panel">
+<h2>Dernières invitations</h2>
+{% if rows %}
+<div class="table-responsive"><table class="w-100"><thead><tr><th>Destinataire</th><th>Département</th><th>Statut</th><th>Expiration · Tunis</th><th></th></tr></thead>
+<tbody>{% for row in rows %}
+{% set state = row.state == 'pending' and row.expires_at <= now ? 'expired' : row.state %}
+<tr><td><strong>{{ row.email }}</strong><br><small>{{ row.profile_role|capitalize }} · {{ row.delivery }}</small></td>
+<td>{{ row.department }}</td><td><span class="tag {{ state }}">{{ {accepted:'Activé',pending:'En attente',expired:'Expiré',cancelled:'Annulé'}[state] }}</span></td>
+<td>{{ row.expires_at|date('d/m/Y H:i', 'Africa/Tunis') }}</td>
+<td>{% if state == 'pending' %}<form method="post" action="{{ path('cancel_invite',{id:row.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ row.id) }}"><button class="link">Annuler</button></form>{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><i class="bi bi-envelope-plus"></i><h3 class="h5 mt-3">Aucune invitation</h3><p>Les invitations apparaîtront ici dès le premier envoi.</p></div>{% endif %}
+</section></div>
+<script>
+const profile=document.getElementById('profile'), department=document.getElementById('department');
+let lastClient='';
+function update(){if(profile.value==='technicien'){if(!department.readOnly)lastClient=department.value;department.value='IT';department.readOnly=true}else if(department.readOnly){department.value=lastClient;department.readOnly=false}}
+profile.addEventListener('change',update);update();
+</script>
+{% endblock %}

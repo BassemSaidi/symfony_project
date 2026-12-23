@@ -1,4 +1,5 @@
 {
+  "description": "Intervenio - Gestion des interventions techniques",
   "name": "intervenio/technical-interventions",
   "type": "project",
   "license": "proprietary",
@@ -6,12 +7,20 @@
     "php": ">=8.2",
     "ext-ctype": "*",
     "ext-iconv": "*",
+    "doctrine/doctrine-bundle": "^2.13",
+    "doctrine/doctrine-migrations-bundle": "^3.4",
+    "doctrine/orm": "^3.3",
     "symfony/asset": "7.4.*",
     "symfony/console": "7.4.*",
     "symfony/dotenv": "7.4.*",
     "symfony/flex": "^2",
     "symfony/framework-bundle": "7.4.*",
+    "symfony/mailer": "7.4.*",
+    "symfony/mime": "7.4.*",
+    "symfony/rate-limiter": "7.4.*",
     "symfony/runtime": "7.4.*",
+    "symfony/security-bundle": "7.4.*",
+    "symfony/security-csrf": "7.4.*",
     "symfony/twig-bundle": "7.4.*",
     "symfony/yaml": "7.4.*",
     "twig/extra-bundle": "^3.0",
@@ -29,7 +38,10 @@
       "symfony/flex": true,
       "symfony/runtime": true
     },
-    "sort-packages": true
+    "sort-packages": true,
+    "platform": {
+      "php": "8.2.0"
+    }
   },
   "scripts": {
     "auto-scripts": {

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background:linear-gradient(120deg,#091e37,#105677)">
+    <section class="bg-white rounded-4 shadow p-4 p-md-5 w-100" style="max-width:32rem">
+        <img src="{{ asset('images/logo.png') }}" alt="Intervenio" class="mb-4" style="max-width:170px">
+        <p class="text-success fw-semibold"><i class="bi bi-shield-check me-2"></i>Connexion réussie</p>
+        <h1 class="h3 fw-bold">Espace {{ label }}</h1>
+        <p class="text-break text-secondary mb-4">{{ app.user.userIdentifier }}</p>
+        {% if app.user.prenom %}<p>{{ app.user.prenom }} {{ app.user.nom }} · {{ app.user.departement }}</p>{% endif %}
+        {% if is_granted("ROLE_ADMIN") %}<a class="btn btn-dark w-100 mb-4 py-3" href="{{ path("invitations") }}"><i class="bi bi-person-plus me-2"></i>Gérer les invitations</a>{% endif %}
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="post" action="{{ path('app_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button class="btn btn-primary" type="submit">Se déconnecter</button>
+            </form>
+            <a class="btn btn-link" href="{{ path('app_home') }}">Accueil</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

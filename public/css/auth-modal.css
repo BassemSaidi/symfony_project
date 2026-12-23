@@ -117,7 +117,7 @@ html { scrollbar-gutter: stable; overflow-x: clip; }
 }
 .auth-dialog-heading p { margin: 0 0 14px; color: var(--auth-muted); font-size: .9rem; line-height: 1.5; }
 .auth-dialog [hidden] { display: none !important; }
-.auth-demo-form { display: grid; gap: 12px; margin: 0; }
+.auth-login-form { display: grid; gap: 12px; margin: 0; }
 .auth-field { display: grid; gap: 5px; min-width: 0; }
 .auth-field label { color: var(--auth-navy); font-size: .8rem; font-weight: 700; line-height: 1.3; }
 .auth-field input {

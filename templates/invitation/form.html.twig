@@ -1,0 +1,42 @@
+{% extends 'invitation/layout.html.twig' %}
+{% block content %}
+<section class="panel solo activation-card">
+{% if success is defined %}
+<div class="activation-icon success-icon" aria-hidden="true"><i class="bi bi-check2"></i></div>
+<div class="eyebrow">ACTIVATION RÉUSSIE</div><h1>Bienvenue sur Intervenio</h1><p>{{ success }}</p>
+<a href="/login" class="cta">Se connecter</a>
+{% elseif not invite %}
+<div class="activation-icon unavailable-icon" aria-hidden="true"><i class="bi bi-link-45deg"></i></div>
+<div class="eyebrow">INVITATION INDISPONIBLE</div><h1>Ce lien ne fonctionne plus</h1><p>Il a expiré, a été annulé ou a déjà été utilisé. Si votre compte est encore inactif, demandez une nouvelle invitation à votre administrateur.</p><a href="/login">Accéder à la connexion →</a>
+{% else %}
+<div class="activation-heading">
+<div class="activation-icon" aria-hidden="true"><i class="bi bi-person-check"></i></div>
+<div class="eyebrow">INVITATION SÉCURISÉE · {{ invite.profile_role|upper }}</div>
+<h1>Finalisez votre compte</h1>
+<p class="activation-intro">Quelques informations et vous pourrez accéder à votre espace Intervenio.</p>
+</div>
+<div class="invite-summary">
+<div class="summary-item">
+<span class="summary-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+<div><span class="summary-label">Adresse du compte</span><strong class="text-break">{{ invite.email }}</strong></div>
+</div>
+<div class="summary-item">
+<span class="summary-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
+<div><span class="summary-label">Département</span><strong>{{ invite.department }}</strong></div>
+</div>
+<div class="invite-expiry"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>Invitation valable jusqu’au {{ invite.expires_at|date('d/m à H:i','Africa/Tunis') }} (heure de Tunis)</div>
+</div>
+{% if error %}<div class="alert alert-danger activation-error" role="alert"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>{{ error }}</div>{% endif %}
+<form method="post" class="activation-form">
+<input type="hidden" name="_token" value="{{ csrf_token('activate' ~ hash) }}">
+<div class="activation-fields">
+<label for="activation-first">Prénom<input id="activation-first" name="prenom" autocomplete="given-name" class="form-control" maxlength="80" required value="{{ first }}" placeholder="Votre prénom"></label>
+<label for="activation-last">Nom<input id="activation-last" name="nom" autocomplete="family-name" class="form-control" maxlength="80" required value="{{ last }}" placeholder="Votre nom"></label>
+</div>
+<label for="activation-password">Mot de passe<input id="activation-password" type="password" name="password" class="form-control" required autocomplete="new-password" minlength="12" aria-describedby="password-requirements" placeholder="Choisissez un mot de passe sécurisé"><small id="password-requirements" class="password-hint"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>12 caractères minimum · 72 octets maximum.</small></label>
+<label for="activation-confirmation">Confirmer le mot de passe<input id="activation-confirmation" type="password" name="confirmation" class="form-control" required autocomplete="new-password" minlength="12" placeholder="Saisissez à nouveau votre mot de passe"></label>
+<button class="cta activation-submit">Créer mon compte <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+</form>
+<p class="activation-footnote"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Vos informations sont protégées et ne seront pas affichées publiquement.</p>
+{% endif %}</section>
+{% endblock %}

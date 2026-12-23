@@ -9,3 +9,10 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+
+    App\Service\InvitationSender:
+        arguments:
+            $baseUrl: '%env(DEFAULT_URI)%'
+            $sender: '%env(INVITE_FROM)%'
+            $dsn: '%env(MAILER_DSN)%'
+            $directory: '%kernel.project_dir%/var/mail-preview'

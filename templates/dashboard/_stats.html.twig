@@ -1,0 +1,18 @@
+{% set cards = [
+['people','Utilisateurs',accounts.users,'Tous les comptes','blue'],
+['clipboard-check','Interventions',statuses|reduce((sum,n)=>sum+n,0),'Toutes périodes','purple'],
+['clock','En attente',statuses.en_attente ?? 0,'Interventions à traiter','orange'],
+['check2-circle','Terminées',completed,'Terminées ou clôturées','green'],
+['person','Clients',accounts.clients,'Comptes clients','blue'],
+['tools','Techniciens',accounts.techs,'Comptes techniciens','purple'],
+['person-check','Disponibles',available,'Fiches techniciens actives','green'],
+['envelope','Invitations en attente',invites.pending,'Liens encore valides','orange'],
+['arrow-repeat','En cours',statuses.en_cours ?? 0,'Interventions démarrées','blue'],
+['boxes','Stock critique',stock,'Au seuil ou en dessous','red'],
+['receipt','Factures impayées',finance.unpaid,'En attente de règlement','orange']
+] %}
+<section><div class="flex heading"><h2>Vue d’ensemble</h2><button id="more" aria-expanded="false">Tous les indicateurs <i class="bi bi-chevron-down"></i></button></div>
+<div class="cards">{% for c in cards %}
+<article class="panel metric {{ c[4] }}" {{ loop.index > 4 ? 'hidden' }}>
+<div class="flex"><i class="bi bi-{{ c[0] }}"></i>{{ c[1] }}</div><strong>{{ c[2] }}</strong><small>{{ c[3] }}</small></article>
+{% endfor %}</div></section>

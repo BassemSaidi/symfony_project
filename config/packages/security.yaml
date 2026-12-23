@@ -1,0 +1,28 @@
+security:
+    password_hashers:
+        App\Entity\User:
+            algorithm: auto
+    providers:
+        comptes:
+            entity: { class: App\Entity\User, property: email }
+    firewalls:
+        main:
+            lazy: true
+            provider: comptes
+            user_checker: App\Security\AccountChecker
+            login_throttling: { max_attempts: 5, interval: '1 minute' }
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                default_target_path: app_space
+                always_use_default_target_path: true
+            logout:
+                path: app_logout
+                target: app_home
+                enable_csrf: true
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/technicien, roles: ROLE_TECHNICIEN }
+        - { path: ^/client, roles: ROLE_CLIENT }
+        - { path: ^/espace, roles: ROLE_USER }

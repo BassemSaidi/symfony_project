@@ -1,52 +1,79 @@
-# Intervenio — Prototype Login et Sign Up en pop-up
+# Intervenio • Invitations et activation des comptes
 
-Version **sans backend d'authentification et sans base de données**, dérivée de la landing page Symfony `symfony_project-main.zip`. Le logo, les images et le contenu existants sont conservés. Le pop-up ouvre la connexion ou l'inscription sans quitter la landing page, avec un fond flouté, un panneau photo, des champs et des contrôles de validation.
+## 1. Installation locale recommandée
 
-Les formulaires sont uniquement des **simulations locales** : aucun appel réseau, aucune session de connexion, aucun compte créé, aucune donnée sauvegardée. Ils utilisent des valeurs fictives. Ne pas saisir de mot de passe réel. Même en désactivant JavaScript, les formulaires HTML `method="dialog"` ne transmettent pas de données à un serveur.
+Extraire dans C:\dev pour obtenir C:\dev\Intervenio\installer.cmd. Conserver l'ancien dossier et son historique Git. Utiliser un dossier neuf hors de htdocs. Le serveur doit exposer uniquement public/.
+Démarrer MySQL dans XAMPP. Apache est facultatif pour phpMyAdmin. Les dépendances PHP, dont Symfony Mailer, sont incluses.
 
-## 1. Test immédiat (sans PHP, Composer, XAMPP ni Internet)
+Dans PowerShell, exécuter les commandes une par une, en s'arrêtant à la première erreur.
 
-1. Décompresser le ZIP dans un dossier.
-2. Ouvrir `prototype.html` avec Chrome, Edge ou Firefox récent. Ne pas déplacer ce fichier séparément du dossier `public`.
-3. Cliquer sur Connexion ou Inscription, ou sur Créer un compte dans le hero.
+    Set-Location C:\dev\Intervenio
+    $php = 'C:\xampp\php\php.exe'
+    & $php -v
+    & $php -m | Select-String 'pdo_mysql|openssl'
+    .\installer.cmd
 
-L'interface utilise des ressources Bootstrap et Bootstrap Icons locales (reprises du template iLanding fourni). Les polices système servent de repli hors ligne.
+PHP 8.2 minimum. Par défaut, la base de test intervenio_invites utilise root sans mot de passe sur le port 3306. Si ces valeurs diffèrent, créer .env.local à côté de composer.json avant l'installation et adapter cette ligne. Encoder les caractères spéciaux des identifiants dans les URL.
 
-## 2. Test avec Symfony (sans MySQL)
+    DATABASE_URL="mysql://root:MOT_DE_PASSE@127.0.0.1:3306/intervenio_invites?charset=utf8mb4"
 
-Dans CMD sous Windows, après avoir extrait le projet :
+Le script initialise APP_SECRET, crée la base, applique trois migrations et vérifie le schéma. Pour une première installation, remplacer l'adresse d'exemple ci-dessous par celle de l'administrateur et choisir un mot de passe Intervenio personnel, différent du mot de passe Gmail. La saisie est masquée. Minimum 12 caractères et maximum 72 octets.
 
-```cmd
-cd /d C:\xampp\htdocs\Intervenio
-composer install
-php bin/console cache:clear
-symfony server:start
-```
+    & $php bin/console app:create-admin admin@entreprise.tn
+    .\demarrer.cmd
 
-Utiliser l'URL indiquée par Symfony CLI, généralement `http://127.0.0.1:8000/`. PHP 8.2+ et Composer sont nécessaires pour cette méthode. Les versions des dépendances PHP et le `composer.lock` de la landing d'origine sont conservés. Pas besoin de MySQL, de Doctrine, de migrations ou de Symfony Security. Si Symfony CLI n'est pas disponible, utiliser `php -S 127.0.0.1:8000 -t public` pour le développement local.
+Accéder à http://127.0.0.1:8000/login puis cliquer sur Gérer les invitations. Pour les prochains démarrages, lancer MySQL et uniquement demarrer.cmd. Ctrl+C arrête le serveur. Le serveur PHP fonctionne sans symfony.exe.
 
-## 3. Scénarios de test
+### Commandes équivalentes si les fichiers CMD sont indisponibles
+Depuis le même dossier après définition de $php, remplacer installer.cmd par les six commandes suivantes.
 
-- **Connexion** : cliquer sur Connexion > Utiliser des données fictives > Se connecter. Un message indique que la simulation est valide, sans authentifier de compte.
-- **Inscription** : sélectionner Inscription > Utiliser des données fictives > Créer mon compte. Un message confirme uniquement la validation du formulaire.
-- **Validation** : modifier le champ de confirmation du mot de passe, puis soumettre. L'interface doit refuser les valeurs différentes. Les champs e-mail obligatoires sont contrôlés par le navigateur.
-- **Navigation** : vérifier les onglets et le lien du bas, le bouton afficher/masquer, la fermeture avec X, Échap ou le clic hors fenêtre. La landing page doit rester au même endroit.
-- **Mobile** : tester en diminuant la largeur du navigateur. L'image latérale disparaît et le pop-up s'adapte, avec défilement si son contenu est plus haut que l'écran.
+    & $php bin/init.php
+    & $php bin/create-db.php
+    & $php bin/console doctrine:migrations:migrate --no-interaction
+    & $php bin/console doctrine:schema:validate
+    & $php bin/console app:check-data
+    & $php bin/console lint:twig templates
 
-## 4. Fichiers à intégrer dans un autre projet
+Créer l'administrateur comme indiqué plus haut. Pour remplacer demarrer.cmd, utiliser cette commande.
 
-- `templates/landing/_auth_modal.html.twig` : contenu du pop-up, connexion et inscription.
-- `templates/landing/index.html.twig` : boutons et inclusion de la fenêtre.
-- `templates/base.html.twig` : chargement du CSS et du JavaScript (fusionner les liens nécessaires si vous avez déjà un layout).
-- `public/css/auth-modal.css` : apparence, fond flouté et responsive.
-- `public/js/auth-modal.js` : ouverture, changement de formulaire, fermeture, validation et données fictives.
-- `public/vendor/` : ressources Bootstrap locales pour le test hors ligne. Inutile de charger deux versions de Bootstrap si votre projet en charge déjà une.
-- `public/images/` : logo et photo d'origine si absents de l'autre projet.
+    & $php -S 127.0.0.1:8000 -t public
 
-Pour l'intégration dans la version avec authentification réelle, garder la logique Symfony Security et les formulaires existants : transformer ensuite les formulaires du pop-up en formulaires Symfony avec POST, CSRF et validation serveur. Retirer les messages de simulation. Ce prototype ne remplace pas ces protections et n'utilise pas le backend de la version précédente.
+## 2. Tester sans envoyer de courriel
+Le mode par défaut MAILER_DSN=null://null produit un fichier HTML privé par destinataire, sans envoi externe. Ouvrir http://127.0.0.1:8000/admin/invitations après connexion comme administrateur.
+1. Choisir Client, saisir une adresse de test et un département, par exemple Finance. Choisir Technicien pour imposer IT.
+2. Cliquer sur Générer l'aperçu. Dans le dossier var\mail-preview, ouvrir le dernier fichier HTML. Pour tester le destinataire sur le même PC, copier le lien du bouton dans une fenêtre privée afin de ne pas utiliser la session de l'administrateur.
+3. Saisir prénom, nom et deux fois le même mot de passe. Le compte et le profil sont créés ensemble. Se connecter avec l'adresse invitée et le nouveau mot de passe.
+4. Vérifier que le lien ne peut plus servir. Réinviter une adresse en attente remplace son lien précédent. Annuler invalide le lien immédiatement. Le délai de 3 600 secondes démarre à l'émission. L'affichage utilise l'heure de Tunis.
+5. Supprimer les aperçus privés après les tests. Les liens et les journaux du serveur peuvent contenir le jeton. Ne pas les publier.
 
-## 5. Vérification
+## 3. Paramétrer Gmail professionnel avec Symfony Mailer
+Un seul compte d'expédition est configuré pour l'application. Les administrateurs web ne saisissent aucun mot de passe Gmail. Activer la validation en deux étapes et créer un mot de passe d'application Intervenio sur https://myaccount.google.com/apppasswords si Google Workspace le permet. Sinon contacter le responsable Workspace pour un transport SMTP autorisé.
 
-Contrôles statiques des références HTML/Twig/assets, des identifiants uniques, de la syntaxe JavaScript et des fichiers d'archive. Les tests JavaScript simulés vérifient notamment l'ouverture et le changement de formulaire, la validation et la fermeture (`node tests/auth-modal.test.cjs`). Le prototype et ses ressources ont également été servis avec succès par un serveur HTTP local. Le navigateur et Symfony ne peuvent pas être exécutés dans l'environnement qui a produit cette archive ; suivre les scénarios ci-dessus pour un test visuel réel.
+Arrêter le serveur. Ouvrir .env.local et conserver APP_SECRET ainsi que DATABASE_URL si elle existe. Ajouter les lignes ci-dessous en remplaçant l'adresse aux deux endroits et le code Google sans espaces. Dans le DSN, %40 représente @. Ne pas utiliser le mot de passe principal.
 
-Licences des ressources : conserver les mentions Bootstrap et Bootstrap Icons présentes dans les fichiers distribués. La landing d'origine et ses images sont fournies par l'utilisateur. Aucun template tiers premium n'a été copié.
+    INVITE_FROM="admin@entreprise.tn"
+    MAILER_DSN="smtps://admin%40entreprise.tn:CODE_APPLICATION@smtp.gmail.com:465"
+    DEFAULT_URI="http://127.0.0.1:8000"
+
+    C:\xampp\php\php.exe bin/console cache:clear
+    .\demarrer.cmd
+
+Vérifier que le bandeau indique Envoi SMTP et envoyer une NOUVELLE invitation. Une acceptation SMTP ne garantit pas le dépôt en boîte de réception. Vérifier aussi le dossier spam.
+127.0.0.1 fonctionne uniquement sur le PC qui héberge le projet. Pour un destinataire externe, déployer l'application sur un serveur HTTPS accessible, avec la racine public/, APP_ENV=prod, APP_DEBUG=0, des secrets distincts et un compte MySQL dédié. Remplacer DEFAULT_URI par l'origine HTTPS réelle, sans chemin. Changer l'URL seule ne publie pas le projet. Ne pas exposer le serveur de développement XAMPP. Ne pas utiliser en ligne les comptes de démonstration d'une ancienne base.
+
+## 4. Alternative pour conserver les données de la version Entities
+Sauvegarder d'abord la base par export SQL dans phpMyAdmin. Tester sur une copie. Cette option remplace installer.cmd. Dans une extraction propre, configurer .env.local avec l'URL de la base existante. Ne pas copier l'ancien .env. Exemple pour la version précédente :
+
+    DATABASE_URL="mysql://root:@127.0.0.1:3306/intervenio_entities?charset=utf8mb4"
+
+    .\upgrade.cmd
+
+Vérifier le nom de la base et les deux migrations précédentes puis confirmer avec UPGRADE. Le script applique les migrations manquantes et synchronise les profils. Il convertit aussi les anciens mots de passe en clair reconnus par la procédure de migration. Les hachages PHP standards sont conservés. Ne pas utiliser cette conversion avec un format de mot de passe inconnu. Les techniciens existants obtiennent IT. Les départements des anciens clients restent vides en l'absence d'information. Les nouveaux clients doivent avoir un département.
+Utiliser un administrateur existant ou en créer un avec app:create-admin. Lancer demarrer.cmd. Conserver les anciens comptes de démo sur un poste local uniquement.
+
+## 5. Vérifications et dépannage
+- Les neuf entités métier et les dix clés étrangères métier sont vérifiées par app:check-data. La table technique account_invitation est gérée avec Doctrine DBAL, en plus de doctrine_migration_versions. Le champ app_user.departement contient le département. Le rôle et l'adresse sont lus depuis l'invitation au moment de l'activation.
+- Consulter les invitations dans le tableau administrateur, limité aux 100 dernières adresses. Le stockage des invitations contient une empreinte du jeton et son échéance. Le compte n'existe pas encore au stade En attente.
+- En cas d'erreur MySQL 1045 vérifier les identifiants. Pour 2002 vérifier le service et le port. En cas d'erreur SMTP vérifier OpenSSL, le certificat racine PHP, le code Google et les autorisations Workspace. Ne pas désactiver la vérification TLS.
+- Si le port 8000 est occupé, utiliser le port 8001 pour le serveur et DEFAULT_URI, puis générer de nouveaux liens.
+- Ne pas partager .env.local, var/, les mots de passe ou les liens. Le dossier vendor est fourni dans le ZIP. Après un clonage Git sans vendor, exécuter php bin/init.php puis composer install.
