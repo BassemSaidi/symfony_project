@@ -20,17 +20,17 @@ final class AuthentificationTest extends WebTestCase
         $this->client = self::createClient();
     }
 
-    /** @return iterable<string, array{string, string, list<string>}> */
+    /** @return iterable<string, array{string, string, string, list<string>}> */
     public static function roles(): iterable
     {
-        yield 'administrateur' => ['admin@intervenio.test', '/admin', ['/demandeur', '/intervenant']];
-        yield 'demandeur' => ['demandeur@intervenio.test', '/demandeur', ['/admin', '/intervenant']];
-        yield 'intervenant' => ['intervenant@intervenio.test', '/intervenant', ['/admin', '/demandeur']];
+        yield 'administrateur' => ['Administrateur', 'admin@intervenio.test', '/admin', ['/demandeur', '/intervenant']];
+        yield 'demandeur' => ['Demandeur', 'demandeur@intervenio.test', '/demandeur', ['/admin', '/intervenant']];
+        yield 'intervenant' => ['Intervenant', 'intervenant@intervenio.test', '/intervenant', ['/admin', '/demandeur']];
     }
 
     /** @param list<string> $interdits */
     #[DataProvider('roles')]
-    public function testChaqueRoleAccedeSeulementASonEspace(string $email, string $espace, array $interdits): void
+    public function testChaqueRoleAccedeSeulementASonEspace(string $role, string $email, string $espace, array $interdits): void
     {
         $this->connecter($email, AppFixtures::MOT_DE_PASSE);
         self::assertResponseRedirects('/espace');
@@ -38,7 +38,7 @@ final class AuthentificationTest extends WebTestCase
         self::assertResponseRedirects($espace);
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.espace-card', $email);
+        self::assertSelectorTextSame('.espace-user small', $role);
 
         foreach ($interdits as $url) {
             $this->client->request('GET', $url);

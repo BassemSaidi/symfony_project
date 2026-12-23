@@ -1,19 +1,23 @@
 {# Gabarit commun des pages connectées #}
 {% extends 'base.html.twig' %}
 
-{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/espace.css') }}">{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/espace.css') }}?v=21">{% endblock %}
 
 {% block body %}
 <header class="espace-header">
     <div class="container d-flex align-items-center justify-content-between gap-3">
         <a class="navbar-brand" href="{{ path('app_espace') }}"><img class="brand-logo" src="{{ asset('images/logo.png') }}" alt="Intervenio"></a>
         <div class="d-flex align-items-center gap-3">
-            <div class="espace-user"><strong>{{ app.user }}</strong><small>{{ espace }}</small></div>
+            <div class="espace-user"><strong>{{ app.user }}</strong><small>{{ app.user.roleLibelle }}</small></div>
             <a class="btn btn-outline-secondary btn-sm" href="{{ logout_path('main') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</a>
         </div>
     </div>
 </header>
+{% block navigation %}{% endblock %}
 <main class="container espace-main">
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}<div class="alert alert-{{ type }}" role="status">{{ message }}</div>{% endfor %}
+    {% endfor %}
     {% block contenu %}{% endblock %}
 </main>
 {% endblock %}

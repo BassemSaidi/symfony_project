@@ -1,0 +1,35 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block contenu %}
+<div class="espace-titre">
+    <h1>Équipements</h1>
+    <a class="btn btn-primary" href="{{ path('app_admin_equipement_nouveau') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter</a>
+</div>
+<div class="espace-table table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th scope="col">Code</th><th scope="col">Désignation</th><th scope="col">Marque</th><th scope="col">Département</th><th scope="col">Emplacement</th><th scope="col">Mise en service</th><th scope="col">État</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        {% for equipement in equipements %}
+            <tr>
+                <td>{{ equipement.codeInventaire }}</td>
+                <td>{{ equipement.designation }}</td>
+                <td>{{ equipement.marque ?: '—' }}</td>
+                <td>{{ equipement.departement.nom }}</td>
+                <td>{{ equipement.emplacement ?: '—' }}</td>
+                <td>{{ equipement.dateMiseService ? equipement.dateMiseService|date('d/m/Y') : '—' }}</td>
+                <td>{{ equipement.etat }}</td>
+                <td class="espace-actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_equipement_modifier', {id: equipement.id}) }}">Modifier</a>
+                    <form method="post" action="{{ path('app_admin_equipement_supprimer', {id: equipement.id}) }}" onsubmit="return confirm('Supprimer définitivement cet élément ?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8">Aucun élément pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

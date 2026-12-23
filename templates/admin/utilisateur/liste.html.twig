@@ -1,0 +1,36 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block contenu %}
+<div class="espace-titre">
+    <h1>Utilisateurs</h1>
+    <a class="btn btn-primary" href="{{ path('app_admin_utilisateur_nouveau') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Créer un compte</a>
+</div>
+<div class="espace-table table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Rôle</th><th scope="col">Département</th><th scope="col">Spécialité</th><th scope="col">Compte</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        {% for utilisateur in utilisateurs %}
+            <tr>
+                <td>{{ utilisateur }}</td>
+                <td>{{ utilisateur.email }}</td>
+                <td>{{ utilisateur.roleLibelle }}</td>
+                <td>{{ utilisateur.departement.nom }}</td>
+                <td>{{ utilisateur.specialite ? utilisateur.specialite.libelle : '—' }}</td>
+                <td><span class="badge {{ utilisateur.isActive ? 'text-bg-success' : 'text-bg-secondary' }}">{{ utilisateur.isActive ? 'Actif' : 'Désactivé' }}</span></td>
+                <td class="espace-actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_utilisateur_modifier', {id: utilisateur.id}) }}">Modifier</a>
+                    {% if utilisateur.id != app.user.id %}
+                    <form method="post" action="{{ path('app_admin_utilisateur_activation', {id: utilisateur.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                        <button class="btn btn-sm {{ utilisateur.isActive ? 'btn-outline-danger' : 'btn-outline-success' }}" type="submit">{{ utilisateur.isActive ? 'Désactiver' : 'Activer' }}</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7">Aucun élément pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

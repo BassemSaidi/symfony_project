@@ -27,6 +27,7 @@ class Categorie implements \Stringable
 
     /** Délai de traitement, en heures. */
     #[ORM\Column]
+    #[Assert\NotNull]
     #[Assert\Positive]
     private ?int $delaiSla = null;
 
@@ -78,7 +79,7 @@ class Categorie implements \Stringable
         return $this->delaiSla;
     }
 
-    public function setDelaiSla(int $delaiSla): static
+    public function setDelaiSla(?int $delaiSla): static
     {
         $this->delaiSla = $delaiSla;
 

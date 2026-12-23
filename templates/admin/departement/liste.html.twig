@@ -1,0 +1,30 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block contenu %}
+<div class="espace-titre">
+    <h1>Départements</h1>
+    <a class="btn btn-primary" href="{{ path('app_admin_departement_nouveau') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter</a>
+</div>
+<div class="espace-table table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th scope="col">Nom</th><th scope="col">Localisation</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+        {% for departement in departements %}
+            <tr>
+                <td>{{ departement.nom }}</td>
+                <td>{{ departement.localisation ?: '—' }}</td>
+                <td class="espace-actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_departement_modifier', {id: departement.id}) }}">Modifier</a>
+                    <form method="post" action="{{ path('app_admin_departement_supprimer', {id: departement.id}) }}" onsubmit="return confirm('Supprimer définitivement cet élément ?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_action') }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">Aucun élément pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

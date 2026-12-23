@@ -12,3 +12,21 @@
 .espace-card dt { color: var(--muted); font-weight: 600; }
 .espace-card dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 520px) { .espace-card dl { grid-template-columns: 1fr; gap: 2px; } .espace-card dd { margin-bottom: 10px; } }
+.espace-nav { background: #fff; border-bottom: 1px solid var(--line); }
+.espace-nav .container { display: flex; gap: 4px; overflow-x: auto; }
+.espace-nav a { padding: 12px 14px; border-bottom: 3px solid transparent; color: #43566b; font-size: .92rem; font-weight: 700; white-space: nowrap; }
+.espace-nav a:hover { color: var(--blue); }
+.espace-nav a[aria-current] { border-color: var(--blue); color: var(--blue); }
+.espace-titre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.espace-table { padding: 6px 12px; font-size: .93rem; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.espace-table .table { margin: 0; }
+.espace-table th { color: var(--muted); font-size: .82rem; }
+.espace-table tr:last-child td { border-bottom: 0; }
+.espace-actions { text-align: right; white-space: nowrap; }
+.espace-actions form { display: inline-block; margin: 0; }
+.espace-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.espace-tuile { display: grid; gap: 4px; padding: 22px; background: #fff; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); }
+.espace-tuile:hover { border-color: var(--blue); }
+.espace-tuile i { color: var(--blue); font-size: 1.4rem; }
+.espace-tuile strong { font-size: 1.8rem; line-height: 1.2; }
+.espace-tuile span { color: var(--muted); font-weight: 600; }

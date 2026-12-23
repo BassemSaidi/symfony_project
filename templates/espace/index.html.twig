@@ -2,7 +2,7 @@
 
 {% block contenu %}
 <h1>Bonjour {{ app.user.prenom }}</h1>
-<p class="espace-role">Espace {{ espace }}</p>
+<p class="espace-role">Espace {{ app.user.roleLibelle }}</p>
 
 <section class="espace-card" aria-labelledby="profil-titre">
     <h2 id="profil-titre">Mon profil</h2>

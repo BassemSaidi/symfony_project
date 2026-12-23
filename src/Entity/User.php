@@ -20,6 +20,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public const ROLE_DEMANDEUR = 'ROLE_DEMANDEUR';
     public const ROLE_INTERVENANT = 'ROLE_INTERVENANT';
 
+    public const ROLES = [
+        self::ROLE_ADMIN => 'Administrateur',
+        self::ROLE_DEMANDEUR => 'Demandeur',
+        self::ROLE_INTERVENANT => 'Intervenant',
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -146,6 +152,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return $this;
     }
 
+    /** Rôle principal du compte, parmi les clés de ROLES. */
+    public function getRole(): ?string
+    {
+        return array_values(array_intersect(array_keys(self::ROLES), $this->roles))[0] ?? null;
+    }
+
+    public function getRoleLibelle(): string
+    {
+        return self::ROLES[$this->getRole()] ?? 'Aucun rôle';
+    }
+
     public function getTelephone(): ?string
     {
         return $this->telephone;
@@ -180,7 +197,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return $this->departement;
     }
 
-    public function setDepartement(Departement $departement): static
+    public function setDepartement(?Departement $departement): static
     {
         $this->departement = $departement;
 

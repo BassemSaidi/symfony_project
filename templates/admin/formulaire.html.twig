@@ -1,0 +1,14 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block contenu %}
+<h1 class="mb-4">{{ titre }}</h1>
+<div class="espace-card">
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-outline-secondary" href="{{ path(liste) }}">Annuler</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

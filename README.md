@@ -2,8 +2,8 @@
 
 Application Symfony 7.4 du projet SmartFix : demande, affectation, suivi et export des interventions.
 
-**Réalisé :** page d'accueil, base de données (9 tables), connexion par e-mail avec trois rôles.
-**À venir :** gestion des données, cycle de vie des interventions, e-mails, export Excel.
+**Réalisé :** page d'accueil, base de données (9 tables), connexion par e-mail avec trois rôles, administration des utilisateurs, départements, catégories et équipements.
+**À venir :** cycle de vie des interventions, e-mails, export Excel.
 
 ## Installation
 
@@ -45,13 +45,14 @@ Il faut PHP 8.2+, Composer et MySQL ou MariaDB (XAMPP convient : démarrer MySQL
 
 Leur mot de passe commun est la constante `MOT_DE_PASSE` de `src/DataFixtures/AppFixtures.php`. Ces comptes ne doivent pas être chargés en production.
 
-Il n'y a pas d'inscription publique : les comptes seront créés par l'administrateur.
+Il n'y a pas d'inscription publique : l'administrateur crée les comptes dans `/admin/utilisateurs`. Un compte se désactive mais ne se supprime pas, pour garder l'historique.
 
 ## Organisation
 
 - `src/Entity`, `src/Enum`, `src/Repository` : modèle de données du diagramme de classes.
 - `migrations` : schéma de la base. Après une modification d'entité : `php bin/console doctrine:migrations:diff`, puis `doctrine:migrations:migrate`.
 - `config/packages/security.yaml` : connexion, déconnexion et accès par rôle.
+- `src/Controller/Admin`, `src/Form`, `templates/admin` : pages d'administration.
 - `src/Security/UserChecker.php` : refus des comptes désactivés.
 - `templates/landing/_auth_modal.html.twig` et `public/js/auth-modal.js` : fenêtre de connexion.
 - `templates/espace/base.html.twig` : gabarit commun des pages connectées.

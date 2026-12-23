@@ -7,11 +7,15 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EquipementRepository::class)]
+#[UniqueEntity(fields: ['codeInventaire'], message: 'Un équipement existe déjà avec ce code.')]
 class Equipement implements \Stringable
 {
+    public const ETATS = ['En service', 'En panne', 'Hors service'];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -139,7 +143,7 @@ class Equipement implements \Stringable
         return $this->departement;
     }
 
-    public function setDepartement(Departement $departement): static
+    public function setDepartement(?Departement $departement): static
     {
         $this->departement = $departement;
 

@@ -1,0 +1,11 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block contenu %}
+<h1>Bonjour {{ app.user.prenom }}</h1>
+<p class="espace-role">Espace Administrateur</p>
+<div class="espace-tuiles">
+    {% for tuile in tuiles %}
+        <a class="espace-tuile" href="{{ path(tuile.route) }}"><i class="bi {{ tuile.icone }}" aria-hidden="true"></i><strong>{{ tuile.nombre }}</strong><span>{{ tuile.libelle }}</span></a>
+    {% endfor %}
+</div>
+{% endblock %}
