@@ -21,7 +21,6 @@ class Intervention implements \Stringable
     private ?int $id = null;
 
     #[ORM\Column(length: 30, unique: true)]
-    #[Assert\NotBlank]
     #[Assert\Length(max: 30)]
     private ?string $reference = null;
 
@@ -79,6 +78,7 @@ class Intervention implements \Stringable
 
     /** @var Collection<int, HistoriqueStatut> */
     #[ORM\OneToMany(targetEntity: HistoriqueStatut::class, mappedBy: 'intervention', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $historiques;
 
     /** @var Collection<int, Commentaire> */
@@ -251,7 +251,7 @@ class Intervention implements \Stringable
         return $this->categorie;
     }
 
-    public function setCategorie(Categorie $categorie): static
+    public function setCategorie(?Categorie $categorie): static
     {
         $this->categorie = $categorie;
 

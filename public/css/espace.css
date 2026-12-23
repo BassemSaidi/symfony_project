@@ -30,3 +30,11 @@
 .espace-tuile i { color: var(--blue); font-size: 1.4rem; }
 .espace-tuile strong { font-size: 1.8rem; line-height: 1.2; }
 .espace-tuile span { color: var(--muted); font-weight: 600; }
+.espace-user a { color: inherit; }
+.espace-colonnes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.espace-colonnes .espace-card { max-width: none; }
+.espace-texte { white-space: pre-line; overflow-wrap: anywhere; }
+.espace-historique { margin: 0; padding-left: 18px; }
+.espace-historique li { margin-bottom: 10px; }
+.espace-historique small { display: block; color: var(--muted); }
+@media (max-width: 860px) { .espace-colonnes { grid-template-columns: 1fr; } }

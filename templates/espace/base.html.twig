@@ -1,19 +1,31 @@
 {# Gabarit commun des pages connectées #}
 {% extends 'base.html.twig' %}
 
-{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/espace.css') }}?v=21">{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/espace.css') }}?v=3">{% endblock %}
 
 {% block body %}
 <header class="espace-header">
     <div class="container d-flex align-items-center justify-content-between gap-3">
         <a class="navbar-brand" href="{{ path('app_espace') }}"><img class="brand-logo" src="{{ asset('images/logo.png') }}" alt="Intervenio"></a>
         <div class="d-flex align-items-center gap-3">
-            <div class="espace-user"><strong>{{ app.user }}</strong><small>{{ app.user.roleLibelle }}</small></div>
+            <div class="espace-user"><a href="{{ path('app_profil') }}"><strong>{{ app.user }}</strong></a><small>{{ app.user.roleLibelle }}</small></div>
             <a class="btn btn-outline-secondary btn-sm" href="{{ logout_path('main') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</a>
         </div>
     </div>
 </header>
-{% block navigation %}{% endblock %}
+{% set liens = {
+    ROLE_ADMIN: {app_admin: 'Accueil', app_admin_intervention_liste: 'Interventions', app_admin_utilisateur_liste: 'Utilisateurs', app_admin_departement_liste: 'Départements', app_admin_categorie_liste: 'Catégories', app_admin_equipement_liste: 'Équipements'},
+    ROLE_DEMANDEUR: {app_demandeur: 'Mes demandes', app_demande_nouvelle: 'Nouvelle demande'},
+    ROLE_INTERVENANT: {app_intervenant: 'Mes interventions'},
+}[app.user.role]|default({}) %}
+{% set route = app.request.attributes.get('_route')|default('') %}
+<nav class="espace-nav" aria-label="Navigation principale">
+    <div class="container">
+        {% for lien, libelle in liens %}
+            <a href="{{ path(lien) }}"{% if route == lien or (lien ends with '_liste' and route starts with lien|replace({_liste: '_'})) %} aria-current="page"{% endif %}>{{ libelle }}</a>
+        {% endfor %}
+    </div>
+</nav>
 <main class="container espace-main">
     {% for type, messages in app.flashes %}
         {% for message in messages %}<div class="alert alert-{{ type }}" role="status">{{ message }}</div>{% endfor %}

@@ -29,4 +29,19 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $user->setPassword($newHashedPassword);
         $this->getEntityManager()->flush();
     }
+
+    /** @return list<User> */
+    public function findIntervenantsActifs(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->addSelect('s')
+            ->leftJoin('u.specialite', 's')
+            ->where('u.isActive = true')
+            ->andWhere('u.roles LIKE :role')
+            ->setParameter('role', '%"'.User::ROLE_INTERVENANT.'"%')
+            ->orderBy('u.nom')
+            ->addOrderBy('u.prenom')
+            ->getQuery()
+            ->getResult();
+    }
 }

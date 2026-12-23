@@ -1,0 +1,14 @@
+{% extends 'espace/base.html.twig' %}
+
+{% block contenu %}
+<h1 class="mb-4">Nouvelle demande</h1>
+<div class="espace-card">
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Envoyer la demande</button>
+            <a class="btn btn-outline-secondary" href="{{ path('app_demandeur') }}">Annuler</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

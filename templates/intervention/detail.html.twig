@@ -1,0 +1,78 @@
+{% extends 'espace/base.html.twig' %}
+
+{% macro bouton(intervention, action, libelle, classe, confirmation) %}
+<form method="post" action="{{ path('app_intervention_' ~ action, {id: intervention.id}) }}"{% if confirmation %} onsubmit="return confirm('{{ confirmation|e('js') }}')"{% endif %}>
+    <input type="hidden" name="_token" value="{{ csrf_token('intervention_action') }}">
+    <button class="btn {{ classe }}" type="submit">{{ libelle }}</button>
+</form>
+{% endmacro %}
+
+{% block contenu %}
+{% set statut = intervention.statut.value %}
+<p class="espace-role mb-1">{{ intervention.reference }}</p>
+<div class="espace-titre">
+    <h1>{{ intervention.titre }}</h1>
+    <span class="badge fs-6 {{ intervention.statut.couleur }}">{{ intervention.statut.libelle }}</span>
+</div>
+
+<div class="espace-colonnes">
+    <section class="espace-card" aria-labelledby="demande-titre">
+        <h2 id="demande-titre">Demande</h2>
+        <p class="espace-texte">{{ intervention.description }}</p>
+        <dl>
+            <dt>Demandeur</dt><dd>{{ intervention.demandeur }} ({{ intervention.demandeur.departement.nom }})</dd>
+            <dt>Catégorie</dt><dd>{{ intervention.categorie.libelle }}</dd>
+            {% if intervention.equipement %}<dt>Équipement</dt><dd>{{ intervention.equipement.codeInventaire }} — {{ intervention.equipement.designation }}</dd>{% endif %}
+            <dt>Priorité</dt><dd>{{ intervention.priorite.libelle }}</dd>
+            <dt>Demandée le</dt><dd>{{ intervention.dateDemande|date('d/m/Y H:i') }}</dd>
+            <dt>Échéance</dt><dd>{{ intervention.dateEcheance|date('d/m/Y H:i') }}</dd>
+            <dt>Intervenant</dt><dd>{{ intervention.intervenant ?? 'Pas encore affecté' }}</dd>
+            {% if intervention.dateDebut %}<dt>Début</dt><dd>{{ intervention.dateDebut|date('d/m/Y H:i') }}</dd>{% endif %}
+            {% if intervention.dateFin %}<dt>Fin</dt><dd>{{ intervention.dateFin|date('d/m/Y H:i') }}</dd>{% endif %}
+        </dl>
+        {% if intervention.rapport %}
+            <h2 class="mt-4">Rapport</h2>
+            <p class="espace-texte mb-0">{{ intervention.rapport }}</p>
+        {% endif %}
+    </section>
+
+    <div class="d-grid gap-3 align-content-start">
+        {% if affectation %}
+            <section class="espace-card">
+                <h2>{{ intervention.intervenant ? 'Changer d’intervenant' : 'Affecter la demande' }}</h2>
+                {{ form_start(affectation) }}
+                    {{ form_widget(affectation) }}
+                    <button class="btn btn-primary" type="submit">Affecter</button>
+                {{ form_end(affectation) }}
+            </section>
+        {% endif %}
+        {% if rapport %}
+            <section class="espace-card">
+                <h2>Terminer l’intervention</h2>
+                {{ form_start(rapport) }}
+                    {{ form_widget(rapport) }}
+                    <button class="btn btn-primary" type="submit">Terminer</button>
+                {{ form_end(rapport) }}
+            </section>
+        {% endif %}
+        {% if statut == 'AFFECTEE' and is_granted('INTERVENTION_REALISER', intervention) %}
+            {{ _self.bouton(intervention, 'demarrer', 'Démarrer l’intervention', 'btn-primary') }}
+        {% endif %}
+        {% if statut == 'TERMINEE' and is_granted('INTERVENTION_GERER', intervention) %}
+            {{ _self.bouton(intervention, 'cloturer', 'Clôturer l’intervention', 'btn-primary') }}
+        {% endif %}
+        {% if statut == 'EN_ATTENTE' and is_granted('INTERVENTION_ANNULER', intervention) %}
+            {{ _self.bouton(intervention, 'annuler', 'Annuler ma demande', 'btn-outline-danger', 'Annuler définitivement cette demande ?') }}
+        {% endif %}
+
+        <section class="espace-card" aria-labelledby="historique-titre">
+            <h2 id="historique-titre">Historique</h2>
+            <ol class="espace-historique">
+                {% for ligne in intervention.historiques %}
+                    <li><strong>{{ ligne.nouveauStatut.libelle }}</strong><small>{{ ligne.dateChangement|date('d/m/Y H:i') }}, par {{ ligne.user }}</small></li>
+                {% endfor %}
+            </ol>
+        </section>
+    </div>
+</div>
+{% endblock %}

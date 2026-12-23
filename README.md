@@ -2,8 +2,8 @@
 
 Application Symfony 7.4 du projet SmartFix : demande, affectation, suivi et export des interventions.
 
-**Réalisé :** page d'accueil, base de données (9 tables), connexion par e-mail avec trois rôles, administration des utilisateurs, départements, catégories et équipements.
-**À venir :** cycle de vie des interventions, e-mails, export Excel.
+**Réalisé :** page d'accueil, base de données (9 tables), connexion par e-mail avec trois rôles, administration des utilisateurs, départements, catégories et équipements, cycle de vie des interventions.
+**À venir :** e-mails, filtres et export Excel, commentaires, notifications et évaluations.
 
 ## Installation
 
@@ -46,6 +46,19 @@ Il faut PHP 8.2+, Composer et MySQL ou MariaDB (XAMPP convient : démarrer MySQL
 Leur mot de passe commun est la constante `MOT_DE_PASSE` de `src/DataFixtures/AppFixtures.php`. Ces comptes ne doivent pas être chargés en production.
 
 Il n'y a pas d'inscription publique : l'administrateur crée les comptes dans `/admin/utilisateurs`. Un compte se désactive mais ne se supprime pas, pour garder l'historique.
+
+## Cycle d'une intervention
+
+| Action | Qui | Statut |
+| --- | --- | --- |
+| Créer la demande | demandeur | EN_ATTENTE |
+| Annuler, avant l'affectation | demandeur | EN_ATTENTE → ANNULEE |
+| Affecter un intervenant | administrateur | EN_ATTENTE → AFFECTEE |
+| Démarrer | intervenant affecté | AFFECTEE → EN_COURS |
+| Terminer, avec un rapport | intervenant affecté | EN_COURS → TERMINEE |
+| Clôturer | administrateur | TERMINEE → CLOTUREE |
+
+L'administrateur peut changer d'intervenant tant que le travail n'a pas commencé. Tout changement de statut passe par `src/Service/CycleIntervention.php`, qui écrit l'historique. `src/Security/InterventionVoter.php` décide qui peut agir.
 
 ## Organisation
 

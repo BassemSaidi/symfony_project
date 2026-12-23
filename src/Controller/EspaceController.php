@@ -5,18 +5,20 @@ namespace App\Controller;
 use App\Repository\CategorieRepository;
 use App\Repository\DepartementRepository;
 use App\Repository\EquipementRepository;
+use App\Repository\InterventionRepository;
 use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Page d'accueil de chaque rôle. L'accès est limité dans config/packages/security.yaml. */
+/** Accueil de l'administrateur et profil. L'accès est limité dans config/packages/security.yaml. */
 final class EspaceController extends AbstractController
 {
     #[Route('/admin', name: 'app_admin', methods: ['GET'])]
-    public function admin(UserRepository $users, DepartementRepository $departements, CategorieRepository $categories, EquipementRepository $equipements): Response
+    public function admin(UserRepository $users, DepartementRepository $departements, CategorieRepository $categories, EquipementRepository $equipements, InterventionRepository $interventions): Response
     {
         return $this->render('admin/index.html.twig', ['tuiles' => [
+            ['libelle' => 'Interventions', 'nombre' => $interventions->count(), 'route' => 'app_admin_intervention_liste', 'icone' => 'bi-clipboard-check'],
             ['libelle' => 'Utilisateurs', 'nombre' => $users->count(), 'route' => 'app_admin_utilisateur_liste', 'icone' => 'bi-people'],
             ['libelle' => 'Départements', 'nombre' => $departements->count(), 'route' => 'app_admin_departement_liste', 'icone' => 'bi-building'],
             ['libelle' => 'Catégories', 'nombre' => $categories->count(), 'route' => 'app_admin_categorie_liste', 'icone' => 'bi-tags'],
@@ -24,15 +26,9 @@ final class EspaceController extends AbstractController
         ]]);
     }
 
-    #[Route('/demandeur', name: 'app_demandeur', methods: ['GET'])]
-    public function demandeur(): Response
+    #[Route('/espace/profil', name: 'app_profil', methods: ['GET'])]
+    public function profil(): Response
     {
-        return $this->render('espace/index.html.twig');
-    }
-
-    #[Route('/intervenant', name: 'app_intervenant', methods: ['GET'])]
-    public function intervenant(): Response
-    {
-        return $this->render('espace/index.html.twig');
+        return $this->render('espace/profil.html.twig');
     }
 }

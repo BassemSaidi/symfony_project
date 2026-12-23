@@ -35,6 +35,8 @@ security:
         - { path: ^/admin(/|$), roles: ROLE_ADMIN }
         - { path: ^/demandeur(/|$), roles: ROLE_DEMANDEUR }
         - { path: ^/intervenant(/|$), roles: ROLE_INTERVENANT }
+        # Puis InterventionVoter limite chaque intervention aux personnes concernées
+        - { path: ^/interventions(/|$), roles: ROLE_USER }
         - { path: ^/espace(/|$), roles: ROLE_USER }
 
 when@test:

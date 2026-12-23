@@ -8,4 +8,9 @@ enum Priorite: string
     case NORMALE = 'NORMALE';
     case HAUTE = 'HAUTE';
     case URGENTE = 'URGENTE';
+
+    public function libelle(): string
+    {
+        return ucfirst(strtolower($this->value));
+    }
 }

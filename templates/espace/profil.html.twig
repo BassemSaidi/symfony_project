@@ -1,13 +1,12 @@
 {% extends 'espace/base.html.twig' %}
 
 {% block contenu %}
-<h1>Bonjour {{ app.user.prenom }}</h1>
-<p class="espace-role">Espace {{ app.user.roleLibelle }}</p>
 
 <section class="espace-card" aria-labelledby="profil-titre">
-    <h2 id="profil-titre">Mon profil</h2>
+    <h1 id="profil-titre" class="h4 mb-4">Mon profil</h1>
     <dl>
         <dt>Nom</dt><dd>{{ app.user }}</dd>
+        <dt>Rôle</dt><dd>{{ app.user.roleLibelle }}</dd>
         <dt>E-mail</dt><dd>{{ app.user.email }}</dd>
         <dt>Département</dt><dd>{{ app.user.departement.nom }}</dd>
         {% if app.user.specialite %}<dt>Spécialité</dt><dd>{{ app.user.specialite.libelle }}</dd>{% endif %}

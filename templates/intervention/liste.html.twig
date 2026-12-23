@@ -1,0 +1,29 @@
+{% extends 'espace/base.html.twig' %}
+
+{% block contenu %}
+<div class="espace-titre">
+    <h1>{{ titre }}</h1>
+    {% if is_granted('ROLE_DEMANDEUR') %}<a class="btn btn-primary" href="{{ path('app_demande_nouvelle') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle demande</a>{% endif %}
+</div>
+<div class="espace-table table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th scope="col">Référence</th><th scope="col">Titre</th><th scope="col">Catégorie</th><th scope="col">Demandeur</th><th scope="col">Intervenant</th><th scope="col">Priorité</th><th scope="col">Échéance</th><th scope="col">Statut</th></tr></thead>
+        <tbody>
+        {% for intervention in interventions %}
+            <tr>
+                <td class="text-nowrap"><a href="{{ path('app_intervention', {id: intervention.id}) }}">{{ intervention.reference }}</a></td>
+                <td>{{ intervention.titre }}</td>
+                <td>{{ intervention.categorie.libelle }}</td>
+                <td>{{ intervention.demandeur }}</td>
+                <td>{{ intervention.intervenant ?? '—' }}</td>
+                <td>{{ intervention.priorite.libelle }}</td>
+                <td class="text-nowrap">{{ intervention.dateEcheance|date('d/m/Y H:i') }}</td>
+                <td><span class="badge {{ intervention.statut.couleur }}">{{ intervention.statut.libelle }}</span></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8">Aucune intervention pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
