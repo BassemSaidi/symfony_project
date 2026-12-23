@@ -7,8 +7,9 @@
 <title>{{ title }} · Intervenio</title>
 <link rel="icon" href="{{ asset('images/logo.png') }}">
 <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+{% block styles %}{% endblock %}
 <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-<script src="{{ asset('js/dashboard.js') }}" defer></script>
+<script src="{{ asset('js/dashboard.js') }}?v=2" defer></script>
 {% block scripts %}{% endblock %}
 </head>
 <body>

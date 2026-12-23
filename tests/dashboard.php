@@ -47,12 +47,10 @@ foreach (['anonymous'=>302,'client'=>403,'technicien'=>403,'admin'=>200] as $rol
             $db->executeStatement("INSERT INTO intervention (id,titre,description,adresse_intervention,statut,priorite,date_demande,cout_main_oeuvre,cout_total,client_id,categorie_id)
                 VALUES (?, 'Test','Test','Test','en_attente',2,?,0,0,1,1)",[$i,date('Y-m-d H:i:s')]);
         }
-        $db->executeStatement("INSERT INTO facture (id,numero,montant_materiel,montant_main_oeuvre,montant_ht,montant_ttc,date_emission,statut_paiement,intervention_id)
-            VALUES (1,'Test',0,10,10,12,?,'payee',1)",[date('Y-m-d H:i:s')]);
         foreach (['7j'=>7,'30j'=>30,'3m'=>3,'12m'=>12] as $period=>$length) {
             $data = $stats->charts($period);
             verify(count($data['activity'])===$length && array_sum($data['activity'])==9
-                && $data['states']['en_attente']==9 && $data['categories']['Test']==9 && array_sum($data['invoices'])==12, $period);
+                && $data['states']['en_attente']==9 && $data['categories']['Test']==9 && !isset($data['invoices']), $period);
         }
         $repo = new App\Repository\DashboardInterventions($db);
         verify($repo->search('Test','en_attente','asc',2)['rows'][0]['id']==9 && !$repo->search('%','','desc',1)['total'],'filters');
@@ -62,7 +60,9 @@ foreach (['anonymous'=>302,'client'=>403,'technicien'=>403,'admin'=>200] as $rol
             VALUES (1,'Visible','Message','info',0,NOW(),1),(2,'Masqué','Autre','info',0,NOW(),2)");
         $summary = $stats->overview(1);
         verify($summary['completed'] === 1, 'cloturee');
-        verify($summary['finance']['unpaid']==0, 'paid invoice excluded');
+        verify(!isset($summary['finance']), 'no financial summary');
+        $db->executeStatement("INSERT INTO notification (id,titre,message,type,lu,created_at,user_id) VALUES (3,'Hidden','Hidden','facture',0,NOW(),1)");
+        $summary = $stats->overview(1);
         verify($summary['unread']==1 && array_column($summary['notifications'],'titre')===['Visible'], 'notifications');
     }
     $response = $kernel->handle($request);

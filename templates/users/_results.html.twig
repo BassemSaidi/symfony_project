@@ -1,0 +1,56 @@
+{% set archive = filters.status=='archived' %}
+<div class="chips flex">
+{% for key,text in {q:filters.q,role:scope ? '' : (roles[filters.role] ?? ''),status:states[filters.status] ?? '',department:filters.department,period:filters.period=='custom' ? filters.from ~ ' → ' ~ filters.to : (filters.period ? filters.period ~ ' j' : '')} %}
+{% if text is not same as('') %}<a data-list href="{{ path(directory,filters|merge({(key):''})) }}" title="Retirer ce filtre">{{ text }} <i class="bi bi-x"></i></a>{% endif %}
+{% endfor %}
+</div>
+{% if total %}
+<div class="scroll" tabindex="0" role="region" aria-label="Liste des utilisateurs">
+<table><thead><tr>
+{% set columns = {id:'ID',nom:'Utilisateur',email:'Adresse e-mail',phone:'Téléphone',role:'Rôle',departement:'Département',status:'Statut',created:'Création'} %}
+{% if scope %}
+{% set extras = scope=='client' ? {type:'Type de client',city:'Ville'} : {code:'Matricule',skill:'Spécialité',available:'Disponibilité'} %}
+{% set columns = {id:'ID',nom:roles[scope],email:'Adresse e-mail',phone:'Téléphone'}|merge(extras)|merge({departement:'Département',status:'Statut',created:'Création'}) %}
+{% endif %}
+{% if archive %}{% set columns = columns|merge({archived:'Archivage'}) %}{% endif %}
+{% for key,label in columns %}
+<th scope="col" {% if filters.sort==key %}aria-sort="{{ filters.dir=='asc'?'ascending':'descending' }}"{% endif %}>
+{% if key in ['phone','role','archived','type','city','code','skill','available'] %}{{ label }}{% else %}
+<a data-list href="{{ path(directory,filters|merge({sort:key,dir:filters.sort==key and filters.dir=='asc'?'desc':'asc'})) }}">{{ label }}<i class="bi bi-{{ filters.sort==key ? (filters.dir=='asc'?'arrow-up':'arrow-down') : 'arrow-down-up' }}"></i></a>
+{% endif %}</th>
+{% endfor %}<th>Actions</th></tr></thead>
+<tbody>
+{% for u in rows %}
+<tr><td>#{{ u.id }}</td><td><a class="identity" data-account href="{{ path('admin_user',{id:u.id}) }}">{% include 'users/_avatar.html.twig' %}{{ (u.prenom ~ ' ' ~ u.nom)|trim ?: 'Sans nom' }}</a></td>
+<td>{{ u.email }}</td><td>{{ u.telephone ?: '—' }}</td>
+{% if scope=='client' %}
+<td>{{ u.type_client ? u.type_client|capitalize : '—' }}</td><td>{{ u.ville ?: '—' }}</td>
+{% elseif scope=='technicien' %}
+<td>{{ u.matricule ?: '—' }}</td><td>{{ u.specialite ?: '—' }}</td>
+<td><span class="badge {{ u.actif and u.disponible ? 'green' : 'gray' }}">{{ u.disponible is null ? 'Non renseignée' : (u.actif and u.disponible ? 'Disponible' : 'Indisponible') }}</span></td>
+{% else %}
+<td><span class="badge {{ {admin:'purple',client:'teal',technicien:'blue'}[u.role] ?? 'gray' }}">{{ roles[u.role] ?? 'Non défini' }}</span></td>
+{% endif %}
+<td>{{ u.departement ?: '—' }}</td>
+<td><span class="badge {{ {active:'green',disabled:'red',archived:'gray'}[u.status] }}">{{ states[u.status] }}</span></td>
+<td>{{ u.created_at|date('d/m/Y') }}</td>{% if archive %}<td>{{ u.archived_at|date('d/m/Y H:i') }}</td>{% endif %}
+<td><button class="dots" data-bs-toggle="dropdown" aria-expanded="false" title="Actions du compte #{{ u.id }}"><i class="bi bi-three-dots"></i></button>
+<div class="dropdown-menu">
+<a class="dropdown-item" data-account href="{{ path('admin_user',{id:u.id}) }}">Consulter</a>
+{% if not archive %}<a class="dropdown-item" data-account href="{{ path('admin_user_edit',{id:u.id}) }}">Modifier</a>{% endif %}
+{% if u.id != app.user.id %}
+{% for action in archive ? ['restore'] : [u.actif?'deactivate':'activate','archive'] %}
+<a class="dropdown-item" data-account="{{ action }}" href="{{ path('admin_user',{id:u.id}) }}#{{ action }}">{{ actions[action] }}</a>
+{% endfor %}{% endif %}</div></td></tr>
+{% endfor %}
+</tbody></table></div>
+<div class="flex pagebar"><span>Affichage de {{ offset+1 }} à {{ offset+rows|length }} sur {{ total }} {{ scope ?: 'utilisateur' }}{{ total>1?'s' }}</span>
+<div class="flex">
+{% for pair in [[1,'«','Première page'],[max(1,page-1),'‹','Page précédente']] %}
+<a data-list title="{{ pair[2] }}" href="{{ path(directory,filters|merge({page:pair[0]})) }}">{{ pair[1] }}</a>
+{% endfor %}
+{% for n in max(1,page-2)..min(pages,page+2) %}<a data-list {% if n==page %}aria-current="page"{% endif %} href="{{ path(directory,filters|merge({page:n})) }}">{{ n }}</a>{% endfor %}
+{% for pair in [[min(pages,page+1),'›','Page suivante'],[pages,'»','Dernière page']] %}
+<a data-list title="{{ pair[2] }}" href="{{ path(directory,filters|merge({page:pair[0]})) }}">{{ pair[1] }}</a>
+{% endfor %}</div></div>
+{% else %}<div class="empty"><i class="bi bi-person-x"></i><strong>Aucun {{ scope ?: 'utilisateur' }} trouvé</strong><a href="{{ path(directory) }}">Réinitialiser les filtres</a></div>{% endif %}

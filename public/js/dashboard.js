@@ -51,6 +51,8 @@
             if (mobile.matches) menu(false);
         }
     });
+    one('#reload').onclick = () => location.reload();
+    if (!one('#charts')) return;
     const home = one('nav a');
     const title = one('.crumb strong');
     function highlight() {
@@ -61,7 +63,6 @@
     }
     highlight();
     window.addEventListener('hashchange', highlight);
-    one('#reload').onclick = () => location.reload();
     const date = one('time');
     date.textContent = new Date(date.dateTime + 'T12:00').toLocaleDateString('fr-FR', {dateStyle:'full'});
 

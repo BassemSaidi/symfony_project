@@ -17,7 +17,7 @@ final readonly class DashboardStatistics
             SELECT COUNT(*) users,
                 COUNT(CASE WHEN JSON_CONTAINS(roles,'"ROLE_CLIENT"') THEN 1 END) clients,
                 COUNT(CASE WHEN JSON_CONTAINS(roles,'"ROLE_TECHNICIEN"') THEN 1 END) techs
-            FROM app_user
+            FROM app_user WHERE archived_at IS NULL
             SQL);
         $available = $db->fetchOne('SELECT COUNT(*) FROM technicien t JOIN app_user u ON u.id=t.user_id WHERE t.disponible=1 AND u.actif=1');
         $now = time();
@@ -25,14 +25,12 @@ final readonly class DashboardStatistics
             COUNT(CASE WHEN expires_at<=? THEN 1 END) expired FROM account_invitation WHERE state='pending'", [$now, $now]);
         $stock = $db->fetchOne('SELECT COUNT(*) FROM materiel WHERE quantite_stock<=seuil_alerte');
         $unassigned = $db->fetchOne('SELECT COUNT(*) FROM intervention WHERE technicien_id IS NULL');
-        $finance = $db->fetchAssociative("SELECT COUNT(*) AS unpaid FROM facture
-            WHERE statut_paiement IN ('en_attente','impayee','impaye','en_retard')");
-        $unread = $db->fetchOne('SELECT COUNT(*) FROM notification WHERE user_id=? AND lu=0', [$admin]);
-        $notifications = $db->fetchAllAssociative('SELECT titre, message, lu, created_at FROM notification WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT 5', [$admin]);
+        $unread = $db->fetchOne("SELECT COUNT(*) FROM notification WHERE user_id=? AND facture_id IS NULL AND type NOT IN ('facture','paiement','facturation') AND lu=0", [$admin]);
+        $notifications = $db->fetchAllAssociative("SELECT titre, message, lu, created_at FROM notification WHERE user_id=? AND facture_id IS NULL AND type NOT IN ('facture','paiement','facturation') ORDER BY created_at DESC,id DESC LIMIT 5", [$admin]);
 
         $completed = ($statuses['terminee'] ?? 0) + ($statuses['cloturee'] ?? 0);
 
-        return compact('accounts','available','statuses','completed','invites','stock','unassigned','finance','unread','notifications');
+        return compact('accounts','available','statuses','completed','invites','stock','unassigned','unread','notifications');
     }
 
     public function charts(string $period): array
@@ -49,17 +47,13 @@ final readonly class DashboardStatistics
         $states = $this->db->fetchAllKeyValue("SELECT statut, COUNT(*) $where GROUP BY statut ORDER BY 2 DESC", $bounds);
         $categories = $this->db->fetchAllKeyValue('SELECT c.nom, COUNT(*) FROM intervention i JOIN categorie_intervention c ON c.id=i.categorie_id
             WHERE date_demande>=? AND date_demande<? GROUP BY c.nom ORDER BY 2 DESC, c.nom LIMIT 8', $bounds);
-        $billing = $this->db->fetchAllKeyValue("SELECT DATE_FORMAT(date_emission,'%Y-%m'), SUM(montant_ttc) FROM facture
-            WHERE date_emission>=? AND date_emission<? GROUP BY 1", $bounds);
 
-        $activity = $invoices = [];
+        $activity = [];
         for ($day=$start; $day<$end; $day=$day->modify('+1 day')) {
             $key = $day->format($monthly ? 'Y-m' : 'Y-m-d');
-            $month = $day->format('Y-m');
             $activity[$key] = $trend[$key] ?? 0;
-            $invoices[$month] = $billing[$month] ?? 0;
         }
 
-        return compact('activity','states','categories','invoices');
+        return compact('activity','states','categories');
     }
 }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compte #{{ account.id }} · Intervenio</title>
+<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+<link rel="stylesheet" href="{{ asset('css/dashboard.css') }}"><link rel="stylesheet" href="{{ asset('css/users.css') }}">
+</head><body>
+{% set u = account %}
+{% set display = (u.prenom ~ ' ' ~ u.nom)|trim ?: 'Sans nom' %}
+{% set back = path(u.archived_at ? 'admin_archives' : 'admin_users') %}
+<section class="account-sheet">
+<div class="flex heading"><h2 id="account-title">{{ edit?'Modifier le profil':'Fiche utilisateur' }} · #{{ u.id }}</h2>
+<a href="{{ back }}" data-close aria-label="Fermer"><i class="bi bi-x-lg"></i></a></div>
+<div class="person flex">{% include 'users/_avatar.html.twig' %}<div><strong>{{ display }}</strong><p>{{ u.email }}</p><small>{{ roles[u.role] ?? 'Non défini' }} · {{ states[u.status] }}</small></div></div>
+{% if errors._ is defined %}<p class="problem" role="alert">{{ errors._ }}</p>{% endif %}
+{% if edit and not u.archived_at %}
+<form method="post" action="{{ path('admin_user_edit',{id:u.id}) }}">
+<input type="hidden" name="_token" value="{{ csrf_token('users.edit.' ~ u.id ~ '.' ~ revision) }}">
+<div class="fields">
+{% for key,field in fields %}
+<label>{{ field[0] }}{{ field[2]?' *' }}
+{% if key=='disponible' %}
+<select name="{{ key }}"><option value="1" {{ values[key]?'selected' }}>Disponible</option><option value="0" {{ not values[key]?'selected' }}>Indisponible</option></select>
+{% else %}
+<input name="{{ key }}" value="{{ values[key] }}" maxlength="{{ field[1] }}" {{ field[2]?'required' }}
+type="{{ {email:'email',telephone:'tel'}[key] ?? 'text' }}"
+{% if key=='telephone' %}pattern="[+0-9 .\(\)\-]{6,32}"{% endif %}
+{% if errors[key] is defined %}aria-invalid="true" aria-describedby="error-{{ key }}"{% endif %}>
+{% endif %}
+{% if errors[key] is defined %}<span class="problem" id="error-{{ key }}">{{ errors[key] }}</span>{% endif %}
+</label>
+{% endfor %}</div>
+<div class="flex controls"><a href="{{ back }}" data-close>Annuler</a><button class="primary">Enregistrer</button></div>
+</form>
+{% else %}
+<dl class="fields">
+{% for key,field in fields %}
+<div><dt>{{ field[0] }}</dt><dd>{{ key=='disponible' ? (u[key]?'Oui':'Non') : (u[key] ?? '—') }}</dd></div>
+{% endfor %}
+<div><dt>Création</dt><dd>{{ u.created_at|date('d/m/Y H:i') }}</dd></div>
+{% if u.archived_at %}<div><dt>Archivage</dt><dd>{{ u.archived_at|date('d/m/Y H:i') }}</dd></div>{% endif %}
+{% if u.role in ['client','technicien'] %}
+{% if u.role=='technicien' %}<div><dt>Matricule</dt><dd>{{ u.matricule ?? '—' }}</dd></div>{% endif %}
+<div><dt>Interventions{{ u.role=='technicien'?' affectées' }}</dt><dd>{{ u.interventions ?? 'Non disponible' }}</dd></div>
+{% if u.role=='technicien' %}<div><dt>Interventions terminées</dt><dd>{{ u.completed ?? 'Non disponible' }}</dd></div>{% endif %}
+{% endif %}
+</dl>
+{% if u.id!=app.user.id %}
+{% set consequences = {activate:'La connexion sera de nouveau autorisée.',deactivate:'La connexion sera bloquée et les sessions seront révoquées. Les données seront conservées.',archive:'Le compte sera désactivé et déplacé dans les archives. Son historique sera conservé.',restore:'Le compte reviendra dans la liste et restera désactivé jusqu’à sa réactivation.'} %}
+{% for action in u.archived_at ? ['restore'] : [u.actif?'deactivate':'activate','archive'] %}
+<details id="{{ action }}" class="confirm"><summary>{{ actions[action] }} le compte <i class="bi bi-chevron-down"></i></summary>
+<form method="post" action="{{ path('admin_user_action',{id:u.id,action:action}) }}">
+<input type="hidden" name="_token" value="{{ csrf_token('users.' ~ action ~ '.' ~ u.id ~ '.' ~ revision) }}">
+<p>{{ actions[action] }} le compte de {{ display }} ({{ u.email }}) ? {{ consequences[action] }}</p>
+<div class="flex controls"><a href="{{ back }}" data-close>Annuler</a><button class="primary">Confirmer</button></div>
+</form></details>
+{% endfor %}{% endif %}
+<div class="flex controls"><a href="{{ back }}" data-close>Fermer</a>
+{% if not u.archived_at %}<a class="primary" data-account href="{{ path('admin_user_edit',{id:u.id}) }}"><i class="bi bi-pencil"></i>Modifier</a>{% endif %}</div>
+{% endif %}
+</section></body></html>

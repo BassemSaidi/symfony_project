@@ -20,6 +20,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     private array $roles;
     #[ORM\Column]
     private bool $actif = true;
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $archivedAt = null;
+    #[ORM\Column(options: ['default'=>0])]
+    private int $sessionVersion = 0;
+
+    public function getArchivedAt(): ?\DateTimeImmutable { return $this->archivedAt; }
+    public function getSessionVersion(): int { return $this->sessionVersion; }
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
     #[ORM\Column(nullable: true)]
@@ -53,7 +60,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function getRoles(): array { return [...$this->roles, 'ROLE_USER']; }
     public function getPassword(): string { return $this->password; }
     public function setPassword(string $password): void { $this->password = $password; }
-    public function isActif(): bool { return $this->actif; }
+    public function isActif(): bool { return $this->actif && $this->archivedAt === null; }
     #[\Deprecated]
     public function eraseCredentials(): void {}
 
@@ -67,6 +74,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function isEqualTo(UserInterface $user): bool
     {
         return $user instanceof self && $user->isActif()
+            && $this->sessionVersion === $user->getSessionVersion()
             && $this->email === $user->getUserIdentifier()
             && $this->getRoles() === $user->getRoles()
             && hash_equals($this->password, hash('sha256', $user->getPassword()));

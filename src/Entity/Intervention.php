@@ -129,6 +129,9 @@ class Intervention
 
     public function setTechnicien(?Technicien $value): self
     {
+        if ($value && $value !== $this->technicien && !$value->getUser()->isActif()) {
+            throw new \DomainException('Ce technicien est désactivé ou archivé.');
+        }
         $this->technicien = $value;
         return $this;
     }

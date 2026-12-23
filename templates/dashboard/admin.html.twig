@@ -4,7 +4,7 @@
 {% set name = (app.user.prenom ~ ' ' ~ app.user.nom)|trim ?: 'Administrateur' %}
 {% block scripts %}
 <script defer src="{{ asset('vendor/chart.umd.min.js') }}"></script>
-<script defer src="{{ asset('js/dashboard-charts.js') }}"></script>
+<script defer src="{{ asset('js/dashboard-charts.js') }}?v=2"></script>
 {% endblock %}
 {% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
 {% block navbar %}{% include 'dashboard/_navbar.html.twig' %}{% endblock %}
@@ -26,12 +26,12 @@
 {% include 'dashboard/_table.html.twig' %}
 <div class="thirds">
 <section class="panel"><h2>Actions rapides</h2>
-{% for action in [['person-plus','Inviter un client',path('invitations',{role:'client'})],['person-gear','Inviter un technicien',path('invitations',{role:'technicien'})],['envelope','Gérer les invitations',path('invitations')],['clipboard','Consulter les interventions','#interventions'],['people','Consulter les utilisateurs',null],['boxes','Consulter le stock',null]] %}
+{% for action in [['person-plus','Inviter un client',path('invitations',{role:'client'})],['person-gear','Inviter un technicien',path('invitations',{role:'technicien'})],['envelope','Gérer les invitations',path('invitations')],['clipboard','Consulter les interventions','#interventions'],['people','Consulter les utilisateurs',path('admin_users')],['boxes','Consulter le stock',null]] %}
 {% if action[2] %}<a class="item" href="{{ action[2] }}"><i class="bi bi-{{ action[0] }}"></i>{{ action[1] }}<i class="bi bi-arrow-up-right"></i></a>
 {% else %}<div class="item muted"><i class="bi bi-{{ action[0] }}"></i>{{ action[1] }}<small>À venir</small></div>{% endif %}
 {% endfor %}</section>
 <section class="panel"><h2>Points de vigilance</h2>
-{% for alert in [['Stock critique',stock,'red'],['Interventions non affectées',unassigned,'orange'],['Factures impayées',finance.unpaid,'orange'],['Invitations expirées',invites.expired,'red'],['Invitations en attente',invites.pending,'blue']] %}
+{% for alert in [['Stock critique',stock,'red'],['Interventions non affectées',unassigned,'orange'],['Invitations expirées',invites.expired,'red'],['Invitations en attente',invites.pending,'blue']] %}
 <div class="item {{ alert[1] ? alert[2] : 'green' }}"><i class="bi bi-{{ alert[1] ? 'exclamation-circle' : 'check-circle' }}"></i>{{ alert[0] }}<b>{{ alert[1] }}</b></div>
 {% endfor %}</section>
 <section class="panel" id="notifications"><h2>Mes notifications · {{ unread }}</h2>

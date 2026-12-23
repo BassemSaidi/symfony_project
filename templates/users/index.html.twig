@@ -1,0 +1,58 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% set sections = {client:'admin_clients',technicien:'admin_technicians'} %}
+{% set title = {client:'Clients',technicien:'Techniciens'}[scope] ?? 'Gestion des utilisateurs' %}
+{% set description = {client:'Retrouvez les coordonnées, la ville et le type de chaque client.',technicien:'Consultez les matricules, les spécialités et la disponibilité de votre équipe.'}[scope] ?? 'Consultez les profils et gérez les accès à Intervenio.' %}
+{% set name = (app.user.prenom ~ ' ' ~ app.user.nom)|trim ?: 'Administrateur' %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="{{ asset('css/users.css') }}?v=3">
+<script defer src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script defer src="{{ asset('js/users.js') }}?v=3"></script>
+{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' with {filters:{}} %}{% endblock %}
+{% block content %}
+<div class="welcome flex directory-heading {{ scope }}">
+<div><div class="directory-parent"><i class="bi bi-people"></i>{% if scope %}<a href="{{ path('admin_users') }}">Gestion des utilisateurs</a>{% else %}Administration{% endif %}</div>
+<h1>{{ title }}</h1><p>{{ description }}</p></div>
+{% if scope %}
+<a class="primary" href="{{ path('invitations',{role:scope}) }}"><i class="bi bi-person-plus"></i>Inviter un {{ scope }}</a>
+{% else %}
+<div class="dropdown"><button class="primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-person-plus"></i>Inviter un utilisateur</button>
+<div class="dropdown-menu">
+{% for role in ['client','technicien'] %}<a class="dropdown-item" href="{{ path('invitations',{role:role}) }}">Inviter un {{ role }}</a>{% endfor %}
+</div></div>
+<noscript><a href="{{ path('invitations') }}">Inviter un utilisateur</a></noscript>{% endif %}</div>
+<section class="account-cards {{ scope ? 'scoped' }}" aria-label="Indicateurs">
+{% for key,card in {total:['Utilisateurs','people','blue'],admin:['Administrateurs','shield-check','purple'],client:['Clients','person','teal'],technicien:['Techniciens','tools','blue'],active:['Actifs','check-circle','green'],disabled:['Désactivés','slash-circle','red'],archived:['Archivés','archive','gray']} %}
+{% if not scope or roles[key] is not defined %}
+{% set params = roles[key] is defined ? {role:key} : (states[key] is defined ? {status:key} : {}) %}
+<a class="panel metric {{ card[2] }}" href="{{ sections[key] is defined ? path(sections[key]) : (key=='archived' and not scope ? path('admin_archives') : path(directory,params)) }}" title="{{ key in ['total','admin','client','technicien'] ? 'Hors archives' : card[0] }}">
+<i class="bi bi-{{ card[1] }}"></i><strong>{{ counts[key] }}</strong><span>{{ scope and key=='total' ? title : card[0] }}</span></a>
+{% endif %}
+{% endfor %}
+</section>
+<section class="panel directory">
+<div class="tabs flex"><a href="{{ path(directory) }}"><i class="bi bi-person-lines-fill"></i>{{ scope ? title : 'Comptes' }} <b>{{ counts.total }}</b></a><a href="{{ scope ? path(directory,{status:'archived'}) : path('admin_archives') }}"><i class="bi bi-archive"></i>Archives <b>{{ counts.archived }}</b></a></div>
+<form id="directory-filter" action="{{ path(directory) }}" method="get">
+<div class="query"><i class="bi bi-search"></i><input type="search" aria-label="Rechercher un utilisateur" name="q" maxlength="100" placeholder="{{ scope=='client' ? 'Nom, e-mail, téléphone…' : 'Nom, e-mail, matricule…' }}" value="{{ filters.q }}"><button type="button" id="clear-query" title="Effacer la recherche"><i class="bi bi-x-lg"></i></button></div>
+{% for k,choices in {role:roles,status:states,period:{'1':"Aujourd’hui",'7':'7 derniers jours','30':'30 derniers jours',custom:'Période personnalisée'}} %}
+{% if not scope or k!='role' %}
+{% set label = {role:'Tous les rôles',status:'Tous hors archives',period:'Toutes les dates'}[k] %}
+<select aria-label="{{ label }}" name="{{ k }}"><option value="">{{ label }}</option>
+{% for value,text in choices %}<option value="{{ value }}" {% if k=='role' and sections[value] is defined %}data-page="{{ path(sections[value]) }}"{% endif %} {{ filters[k] == value ? 'selected' }}>{{ text }}</option>{% endfor %}</select>
+{% endif %}
+{% endfor %}
+<select name="department" aria-label="Département"><option value="">Tous les départements</option>
+{% for dept in departments %}<option {{ filters.department == dept ? 'selected' }}>{{ dept }}</option>{% endfor %}</select>
+<div id="dates" class="flex"><label>Du <input name="from" type="date" value="{{ filters.from }}"></label><label>au <input name="to" type="date" value="{{ filters.to }}"></label></div>
+<select name="size" aria-label="Utilisateurs par page">{% for n in [10,25,50,100] %}<option value="{{ n }}" {{ n==filters.size ? 'selected' }}>{{ n }} par page</option>{% endfor %}</select>
+<input type="hidden" name="sort" value="{{ filters.sort }}"><input type="hidden" name="dir" value="{{ filters.dir }}">
+<button type="submit" class="apply"><i class="bi bi-funnel"></i>Filtrer</button>
+<a href="{{ path(directory) }}" title="Réinitialiser les filtres"><i class="bi bi-arrow-counterclockwise"></i>Réinitialiser</a>
+</form>
+<div id="results" aria-live="polite">{% include 'users/_results.html.twig' %}</div>
+</section>
+<dialog id="account-dialog" aria-labelledby="account-title"></dialog>
+<div id="feedback" role="status">{% for message in app.flashes('success') %}<div>{{ message }}</div>{% endfor %}</div>
+{% endblock %}

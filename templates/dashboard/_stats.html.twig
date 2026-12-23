@@ -8,8 +8,7 @@
 ['person-check','Disponibles',available,'Fiches techniciens actives','green'],
 ['envelope','Invitations en attente',invites.pending,'Liens encore valides','orange'],
 ['arrow-repeat','En cours',statuses.en_cours ?? 0,'Interventions démarrées','blue'],
-['boxes','Stock critique',stock,'Au seuil ou en dessous','red'],
-['receipt','Factures impayées',finance.unpaid,'En attente de règlement','orange']
+['boxes','Stock critique',stock,'Au seuil ou en dessous','red']
 ] %}
 <section><div class="flex heading"><h2>Vue d’ensemble</h2><button id="more" aria-expanded="false">Tous les indicateurs <i class="bi bi-chevron-down"></i></button></div>
 <div class="cards">{% for c in cards %}

@@ -16,3 +16,11 @@ services:
             $sender: '%env(INVITE_FROM)%'
             $dsn: '%env(MAILER_DSN)%'
             $directory: '%kernel.project_dir%/var/mail-preview'
+
+    admin_users.audit:
+        class: Symfony\Component\HttpKernel\Log\Logger
+        arguments: ['notice', '%kernel.project_dir%/var/admin-users-%kernel.environment%.log']
+
+    App\Service\AccountManager:
+        arguments:
+            $logger: '@admin_users.audit'
