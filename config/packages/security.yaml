@@ -1,0 +1,48 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    firewalls:
+        dev:
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            lazy: true
+            provider: app_user_provider
+            # Refuse les comptes désactivés (is_active = false)
+            user_checker: App\Security\UserChecker
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                # /espace redirige ensuite chaque rôle vers sa page
+                default_target_path: app_espace
+                always_use_default_target_path: true
+            logout:
+                path: /deconnexion
+                target: app_home
+                enable_csrf: true
+
+    # Seule la première règle qui correspond est appliquée
+    access_control:
+        - { path: ^/admin(/|$), roles: ROLE_ADMIN }
+        - { path: ^/demandeur(/|$), roles: ROLE_DEMANDEUR }
+        - { path: ^/intervenant(/|$), roles: ROLE_INTERVENANT }
+        - { path: ^/espace(/|$), roles: ROLE_USER }
+
+when@test:
+    security:
+        password_hashers:
+            # Coût réduit au minimum pour accélérer les tests
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

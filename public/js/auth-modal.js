@@ -1,18 +1,13 @@
-/* Prototype strictly client-side. No fetch, storage, cookies or real authentication. */
+/* Fenêtre de connexion : ouverture, fermeture, affichage du mot de passe. Le formulaire est envoyé en POST à Symfony. */
 (() => {
     'use strict';
     const dialog = document.getElementById('authDialog');
     if (!dialog || typeof dialog.showModal !== 'function') return;
-    const login = document.getElementById('demoLogin');
+    const login = document.getElementById('loginForm');
     const result = document.getElementById('auth-result');
     const byId = (id) => document.getElementById(id);
     let returnFocus = null;
 
-    const setResult = (message) => {
-        result.textContent = message;
-        result.dataset.state = 'success';
-        result.hidden = false;
-    };
     const clearResult = () => {
         result.hidden = true;
         result.textContent = '';
@@ -26,9 +21,9 @@
             button.querySelector('i').className = 'bi bi-eye';
         });
     };
-    const openDialog = (trigger) => {
+    const openDialog = (trigger, keepResult = false) => {
         if (!dialog.open) returnFocus = trigger;
-        clearResult();
+        if (!keepResult) clearResult();
         resetPasswordToggles();
         const mobileMenu = byId('mainNav');
         if (mobileMenu && mobileMenu.classList.contains('show') && window.bootstrap) {
@@ -36,7 +31,8 @@
         }
         if (!dialog.open) dialog.showModal();
         document.body.classList.add('auth-dialog-open');
-        byId('demo-login-email').focus({preventScroll:true});
+        const email = byId('login-email');
+        (email.value ? byId('login-password') : email).focus({preventScroll:true});
     };
 
     document.querySelectorAll('[data-auth-open]').forEach(button => {
@@ -67,11 +63,7 @@
         });
     });
     login.addEventListener('input', clearResult);
-    login.addEventListener('submit', event => {
-        event.preventDefault();
-        if (!login.reportValidity()) return;
-        setResult('Formulaire de connexion valide (simulation). Aucun compte n’a été authentifié.');
-        byId('demo-login-password').value = '';
-        resetPasswordToggles();
-    });
+
+    // Page /connexion : la fenêtre s'ouvre seule et garde le message d'erreur du serveur.
+    if ('authAutoopen' in dialog.dataset) openDialog(null, true);
 })();

@@ -1,0 +1,14 @@
+.espace-header { padding: 6px 0; background: #fff; border-bottom: 1px solid var(--line); }
+.espace-user { text-align: right; line-height: 1.25; }
+.espace-user strong, .espace-user small { display: block; }
+.espace-user strong { font-size: .9rem; }
+.espace-user small { color: var(--muted); font-size: .78rem; }
+.espace-main { padding-top: 40px; padding-bottom: 60px; }
+.espace-main h1 { margin: 0 0 4px; color: var(--navy); font-size: 1.9rem; font-weight: 800; letter-spacing: -.6px; }
+.espace-role { margin-bottom: 28px; color: var(--muted); }
+.espace-card { max-width: 620px; padding: 24px 28px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.espace-card h2 { margin: 0 0 16px; color: var(--navy); font-size: 1.1rem; font-weight: 800; }
+.espace-card dl { display: grid; grid-template-columns: 130px 1fr; gap: 10px 16px; margin: 0; }
+.espace-card dt { color: var(--muted); font-weight: 600; }
+.espace-card dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .espace-card dl { grid-template-columns: 1fr; gap: 2px; } .espace-card dd { margin-bottom: 10px; } }
