@@ -8,30 +8,9 @@ use App\Entity\User;
 use App\Enum\Statut;
 use App\Service\CycleIntervention;
 use App\Service\TransitionInterditeException;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Chaque test s'exécute dans une transaction annulée à la fin : la base de test reste intacte. */
-final class CycleInterventionTest extends WebTestCase
+final class CycleInterventionTest extends ApplicationTestCase
 {
-    private KernelBrowser $client;
-    private EntityManagerInterface $em;
-
-    protected function setUp(): void
-    {
-        $this->client = self::createClient();
-        $this->client->disableReboot();
-        $this->em = self::getContainer()->get(EntityManagerInterface::class);
-        $this->em->getConnection()->beginTransaction();
-    }
-
-    protected function tearDown(): void
-    {
-        $this->em->getConnection()->rollBack();
-        parent::tearDown();
-    }
-
     public function testParcoursCompletDeLaDemandeALaCloture(): void
     {
         $id = $this->creerDemande();
@@ -207,35 +186,8 @@ final class CycleInterventionTest extends WebTestCase
         self::assertResponseRedirects("/interventions/$id");
     }
 
-    private function connecter(string $compte): void
-    {
-        $this->client->loginUser($this->user($compte));
-    }
-
-    private function user(string $compte): User
-    {
-        return $this->trouver(User::class, ['email' => "$compte@intervenio.test"]);
-    }
-
     private function intervention(int $id): Intervention
     {
         return $this->trouver(Intervention::class, ['id' => $id]);
-    }
-
-    /**
-     * @template T of object
-     *
-     * @param class-string<T>           $classe
-     * @param array<string, int|string> $criteres
-     *
-     * @return T
-     */
-    private function trouver(string $classe, array $criteres): object
-    {
-        $this->em->clear();
-        $entite = $this->em->getRepository($classe)->findOneBy($criteres);
-        self::assertInstanceOf($classe, $entite);
-
-        return $entite;
     }
 }

@@ -2,10 +2,12 @@
 
 Application Symfony 7.4 du projet SmartFix : demande, affectation, suivi et export des interventions.
 
-**Réalisé :** page d'accueil, base de données (9 tables), connexion par e-mail avec trois rôles, administration des utilisateurs, départements, catégories et équipements, cycle de vie des interventions.
-**À venir :** e-mails, filtres et export Excel, commentaires, notifications et évaluations.
+**Réalisé :** page d'accueil, base de données (9 tables), connexion par e-mail avec trois rôles, administration des utilisateurs, départements, catégories et équipements, cycle de vie des interventions, filtres et export Excel, commentaires, notifications et évaluations.
+**À venir :** e-mails.
 
 ## Installation
+
+L'export Excel demande les extensions PHP `gd` et `zip`. Dans XAMPP, retirer le `;` devant `extension=gd` et `extension=zip` dans `C:\xampp\php\php.ini`, sinon `composer install` échoue.
 
 Il faut PHP 8.2+, Composer et MySQL ou MariaDB (XAMPP convient : démarrer MySQL dans son panneau de contrôle).
 
@@ -60,8 +62,11 @@ Il n'y a pas d'inscription publique : l'administrateur crée les comptes dans `/
 
 L'administrateur peut changer d'intervenant tant que le travail n'a pas commencé. Tout changement de statut passe par `src/Service/CycleIntervention.php`, qui écrit l'historique. `src/Security/InterventionVoter.php` décide qui peut agir.
 
+Le demandeur, l'intervenant affecté et l'administrateur peuvent commenter. Le demandeur peut évaluer une fois, de 1 à 5, quand l'intervention est terminée ou clôturée. Chaque étape crée des notifications dans l'application (`src/Service/Notificateur.php`).
+
 ## Organisation
 
+- `src/Service/ServiceExportExcel.php` : fichier Excel des interventions, avec les filtres affichés.
 - `src/Entity`, `src/Enum`, `src/Repository` : modèle de données du diagramme de classes.
 - `migrations` : schéma de la base. Après une modification d'entité : `php bin/console doctrine:migrations:diff`, puis `doctrine:migrations:migrate`.
 - `config/packages/security.yaml` : connexion, déconnexion et accès par rôle.

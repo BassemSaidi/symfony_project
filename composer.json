@@ -9,6 +9,7 @@
     "doctrine/doctrine-bundle": "^2.19",
     "doctrine/doctrine-migrations-bundle": "^3.7",
     "doctrine/orm": "^3.8",
+    "phpoffice/phpspreadsheet": "^5.13",
     "symfony/asset": "7.4.*",
     "symfony/console": "7.4.*",
     "symfony/dotenv": "7.4.*",

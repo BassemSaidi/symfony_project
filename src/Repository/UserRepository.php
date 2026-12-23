@@ -31,17 +31,31 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /** @return list<User> */
-    public function findIntervenantsActifs(): array
+    public function findIntervenants(bool $actifsSeulement = false): array
     {
-        return $this->createQueryBuilder('u')
+        return $this->findParRole(User::ROLE_INTERVENANT, $actifsSeulement);
+    }
+
+    /** @return list<User> */
+    public function findAdministrateursActifs(): array
+    {
+        return $this->findParRole(User::ROLE_ADMIN, true);
+    }
+
+    /** @return list<User> */
+    private function findParRole(string $role, bool $actifsSeulement): array
+    {
+        $qb = $this->createQueryBuilder('u')
             ->addSelect('s')
             ->leftJoin('u.specialite', 's')
-            ->where('u.isActive = true')
-            ->andWhere('u.roles LIKE :role')
-            ->setParameter('role', '%"'.User::ROLE_INTERVENANT.'"%')
+            ->where('u.roles LIKE :role')
+            ->setParameter('role', '%"'.$role.'"%')
             ->orderBy('u.nom')
-            ->addOrderBy('u.prenom')
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('u.prenom');
+        if ($actifsSeulement) {
+            $qb->andWhere('u.isActive = true');
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }

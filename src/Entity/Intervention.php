@@ -83,6 +83,7 @@ class Intervention implements \Stringable
 
     /** @var Collection<int, Commentaire> */
     #[ORM\OneToMany(targetEntity: Commentaire::class, mappedBy: 'intervention', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $commentaires;
 
     /** @var Collection<int, Notification> */
@@ -273,6 +274,12 @@ class Intervention implements \Stringable
     public function getEvaluation(): ?Evaluation
     {
         return $this->evaluation;
+    }
+
+    /** Une seule évaluation, une fois le travail terminé. */
+    public function peutEtreEvaluee(): bool
+    {
+        return null === $this->evaluation && \in_array($this->statut, [Statut::TERMINEE, Statut::CLOTUREE], true);
     }
 
     public function setEvaluation(Evaluation $evaluation): static

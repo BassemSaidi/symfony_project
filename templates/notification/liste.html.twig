@@ -1,0 +1,24 @@
+{% extends 'espace/base.html.twig' %}
+
+{% block contenu %}
+<div class="espace-titre">
+    <h1>Notifications</h1>
+    {% if notifications_non_lues() %}
+    <form method="post" action="{{ path('app_notification_tout_lire') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('notifications') }}">
+        <button class="btn btn-outline-secondary" type="submit">Tout marquer comme lu</button>
+    </form>
+    {% endif %}
+</div>
+<div class="espace-notifications">
+    {% for notification in notifications %}
+        <a class="{{ notification.estLue ? '' : 'non-lue' }}" href="{{ path('app_notification_ouvrir', {id: notification.id}) }}">
+            <strong>{{ notification.titre }}{% if not notification.estLue %} <span class="badge text-bg-primary">Nouveau</span>{% endif %}</strong>
+            <span>{{ notification.message }}</span>
+            <small>{{ notification.intervention.reference }}, {{ notification.createdAt|date('d/m/Y H:i') }}</small>
+        </a>
+    {% else %}
+        <p class="espace-role m-0 p-3">Aucune notification pour le moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

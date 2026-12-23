@@ -1,0 +1,29 @@
+{% extends 'espace/base.html.twig' %}
+
+{% block contenu %}
+<div class="espace-titre">
+    <h1>Interventions</h1>
+    <a class="btn btn-success" href="{{ path('app_admin_intervention_export', criteres) }}"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Exporter en Excel</a>
+</div>
+
+{{ form_start(form, {action: path('app_admin_intervention_liste'), attr: {class: 'espace-filtres'}}) }}
+    {{ form_widget(form) }}
+    <div class="espace-filtres-boutons">
+        <button class="btn btn-primary" type="submit">Filtrer</button>
+        {% if criteres %}<a class="btn btn-outline-secondary" href="{{ path('app_admin_intervention_liste') }}">Effacer</a>{% endif %}
+    </div>
+{{ form_end(form) }}
+
+<p class="espace-role mb-2">{{ total }} intervention{{ total > 1 ? 's' }}</p>
+{{ include('intervention/_tableau.html.twig') }}
+
+{% if pages > 1 %}
+<nav class="mt-3" aria-label="Pages">
+    <ul class="pagination">
+        {% for numero in 1..pages %}
+            <li class="page-item{{ numero == page ? ' active' }}"><a class="page-link" href="{{ path('app_admin_intervention_liste', criteres|merge({page: numero})) }}"{% if numero == page %} aria-current="page"{% endif %}>{{ numero }}</a></li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

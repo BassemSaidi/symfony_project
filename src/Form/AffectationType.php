@@ -23,7 +23,7 @@ final class AffectationType extends AbstractType
         $builder->add('intervenant', EntityType::class, [
             'label' => 'Intervenant',
             'class' => User::class,
-            'choices' => $this->users->findIntervenantsActifs(),
+            'choices' => $this->users->findIntervenants(actifsSeulement: true),
             'choice_label' => static fn (User $u): string => $u.($u->getSpecialite() ? ' — '.$u->getSpecialite()->getLibelle() : ''),
             'preferred_choices' => static fn (User $u): bool => null !== $u->getSpecialite() && $u->getSpecialite() === $options['categorie'],
             'placeholder' => 'Choisir un intervenant',

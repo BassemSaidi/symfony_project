@@ -1,13 +1,15 @@
 {# Gabarit commun des pages connectées #}
 {% extends 'base.html.twig' %}
 
-{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/espace.css') }}?v=3">{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/espace.css') }}?v=4">{% endblock %}
 
 {% block body %}
 <header class="espace-header">
     <div class="container d-flex align-items-center justify-content-between gap-3">
         <a class="navbar-brand" href="{{ path('app_espace') }}"><img class="brand-logo" src="{{ asset('images/logo.png') }}" alt="Intervenio"></a>
         <div class="d-flex align-items-center gap-3">
+            {% set non_lues = notifications_non_lues() %}
+            <a class="espace-cloche" href="{{ path('app_notifications') }}" aria-label="Notifications, {{ non_lues }} non lue{{ non_lues > 1 ? 's' }}"><i class="bi bi-bell" aria-hidden="true"></i>{% if non_lues %}<span>{{ non_lues > 99 ? '99+' : non_lues }}</span>{% endif %}</a>
             <div class="espace-user"><a href="{{ path('app_profil') }}"><strong>{{ app.user }}</strong></a><small>{{ app.user.roleLibelle }}</small></div>
             <a class="btn btn-outline-secondary btn-sm" href="{{ logout_path('main') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</a>
         </div>

@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class InterventionVoter extends Voter
 {
-    /** Consulter : l'administrateur, le demandeur et l'intervenant affecté. */
+    /** Consulter et commenter : l'administrateur, le demandeur et l'intervenant affecté. */
     public const VOIR = 'INTERVENTION_VOIR';
     /** Affecter et clôturer : l'administrateur. */
     public const GERER = 'INTERVENTION_GERER';
@@ -23,11 +23,13 @@ final class InterventionVoter extends Voter
     public const REALISER = 'INTERVENTION_REALISER';
     /** Annuler : le demandeur. */
     public const ANNULER = 'INTERVENTION_ANNULER';
+    /** Évaluer : le demandeur. */
+    public const EVALUER = 'INTERVENTION_EVALUER';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
         return $subject instanceof Intervention
-            && \in_array($attribute, [self::VOIR, self::GERER, self::REALISER, self::ANNULER], true);
+            && \in_array($attribute, [self::VOIR, self::GERER, self::REALISER, self::ANNULER, self::EVALUER], true);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -45,7 +47,7 @@ final class InterventionVoter extends Voter
             self::VOIR => $admin || $demandeur || $intervenant,
             self::GERER => $admin,
             self::REALISER => $intervenant,
-            self::ANNULER => $demandeur,
+            self::ANNULER, self::EVALUER => $demandeur,
             default => false,
         };
     }

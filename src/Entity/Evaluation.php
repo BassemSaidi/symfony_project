@@ -16,6 +16,7 @@ class Evaluation
     private ?int $id = null;
 
     #[ORM\Column(type: Types::SMALLINT)]
+    #[Assert\NotNull]
     #[Assert\Range(min: 1, max: 5)]
     private ?int $note = null;
 
@@ -44,7 +45,7 @@ class Evaluation
         return $this->note;
     }
 
-    public function setNote(int $note): static
+    public function setNote(?int $note): static
     {
         $this->note = $note;
 

@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use App\Entity\Commentaire;
+use App\Entity\Evaluation;
 use App\Entity\HistoriqueStatut;
 use App\Entity\Intervention;
 use App\Entity\User;
@@ -15,8 +17,10 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final class CycleIntervention
 {
-    public function __construct(private readonly EntityManagerInterface $em)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly Notificateur $notificateur,
+    ) {
     }
 
     /** Enregistre une nouvelle demande, dont le demandeur est déjà renseigné. */
@@ -31,6 +35,7 @@ final class CycleIntervention
             $this->em->persist($intervention);
             $this->em->flush();
             $intervention->setReference(sprintf('INT-%s-%04d', $intervention->getDateDemande()->format('Y'), $intervention->getId()));
+            $this->notificateur->nouvelleDemande($intervention);
         });
     }
 
@@ -41,7 +46,10 @@ final class CycleIntervention
             if (Statut::AFFECTEE !== $intervention->getStatut()) {
                 $this->changerStatut($intervention, Statut::AFFECTEE, $acteur);
             }
-            $intervention->setIntervenant($intervenant);
+            if ($intervenant !== $intervention->getIntervenant()) {
+                $intervention->setIntervenant($intervenant);
+                $this->notificateur->affectation($intervention);
+            }
         });
     }
 
@@ -50,6 +58,7 @@ final class CycleIntervention
         $this->verrouiller($intervention, function () use ($intervention, $acteur): void {
             $this->changerStatut($intervention, Statut::EN_COURS, $acteur);
             $intervention->setDateDebut(new \DateTimeImmutable());
+            $this->notificateur->demarrage($intervention);
         });
     }
 
@@ -59,17 +68,44 @@ final class CycleIntervention
             $this->changerStatut($intervention, Statut::TERMINEE, $acteur);
             $intervention->setDateFin(new \DateTimeImmutable());
             $intervention->setRapport($rapport);
+            $this->notificateur->fin($intervention);
         });
     }
 
     public function cloturer(Intervention $intervention, User $acteur): void
     {
-        $this->verrouiller($intervention, fn () => $this->changerStatut($intervention, Statut::CLOTUREE, $acteur));
+        $this->verrouiller($intervention, function () use ($intervention, $acteur): void {
+            $this->changerStatut($intervention, Statut::CLOTUREE, $acteur);
+            $this->notificateur->cloture($intervention);
+        });
     }
 
     public function annuler(Intervention $intervention, User $acteur): void
     {
-        $this->verrouiller($intervention, fn () => $this->changerStatut($intervention, Statut::ANNULEE, $acteur));
+        $this->verrouiller($intervention, function () use ($intervention, $acteur): void {
+            $this->changerStatut($intervention, Statut::ANNULEE, $acteur);
+            $this->notificateur->annulation($intervention);
+        });
+    }
+
+    /** L'auteur du commentaire est déjà renseigné. */
+    public function commenter(Intervention $intervention, Commentaire $commentaire): void
+    {
+        $this->verrouiller($intervention, function () use ($intervention, $commentaire): void {
+            $intervention->addCommentaire($commentaire);
+            $this->notificateur->commentaire($commentaire);
+        });
+    }
+
+    public function evaluer(Intervention $intervention, Evaluation $evaluation): void
+    {
+        $this->verrouiller($intervention, function () use ($intervention, $evaluation): void {
+            if (!$intervention->peutEtreEvaluee()) {
+                throw new TransitionInterditeException('Évaluation impossible : l\'intervention n\'est pas terminée, ou elle est déjà évaluée.');
+            }
+            $intervention->setEvaluation($evaluation);
+            $this->notificateur->evaluation($intervention);
+        });
     }
 
     private function changerStatut(Intervention $intervention, Statut $nouveau, User $acteur): void

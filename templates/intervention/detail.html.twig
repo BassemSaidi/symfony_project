@@ -16,6 +16,7 @@
 </div>
 
 <div class="espace-colonnes">
+    <div class="d-grid gap-3">
     <section class="espace-card" aria-labelledby="demande-titre">
         <h2 id="demande-titre">Demande</h2>
         <p class="espace-texte">{{ intervention.description }}</p>
@@ -36,7 +37,26 @@
         {% endif %}
     </section>
 
+    <section class="espace-card" aria-labelledby="commentaires-titre">
+        <h2 id="commentaires-titre">Commentaires</h2>
+        {% for commentaire in intervention.commentaires %}
+            <article class="espace-commentaire">
+                <strong>{{ commentaire.auteur }}</strong> <small>{{ commentaire.auteur.roleLibelle }}, {{ commentaire.createdAt|date('d/m/Y H:i') }}</small>
+                <p class="espace-texte mb-0">{{ commentaire.contenu }}</p>
+            </article>
+        {% else %}
+            <p class="espace-role mb-3">Aucun commentaire pour le moment.</p>
+        {% endfor %}
+        {{ form_start(form_commentaire) }}
+            {{ form_widget(form_commentaire) }}
+            <button class="btn btn-outline-primary" type="submit">Commenter</button>
+        {{ form_end(form_commentaire) }}
+    </section>
+    </div>
+
     <div class="d-grid gap-3 align-content-start">
+        {% set affectation = form_affectation ?? null %}
+        {% set rapport = form_rapport ?? null %}
         {% if affectation %}
             <section class="espace-card">
                 <h2>{{ intervention.intervenant ? 'Changer d’intervenant' : 'Affecter la demande' }}</h2>
@@ -63,6 +83,22 @@
         {% endif %}
         {% if statut == 'EN_ATTENTE' and is_granted('INTERVENTION_ANNULER', intervention) %}
             {{ _self.bouton(intervention, 'annuler', 'Annuler ma demande', 'btn-outline-danger', 'Annuler définitivement cette demande ?') }}
+        {% endif %}
+
+        {% if form_evaluation is defined %}
+            <section class="espace-card">
+                <h2>Évaluer l’intervention</h2>
+                {{ form_start(form_evaluation) }}
+                    {{ form_widget(form_evaluation) }}
+                    <button class="btn btn-primary" type="submit">Évaluer</button>
+                {{ form_end(form_evaluation) }}
+            </section>
+        {% elseif intervention.evaluation %}
+            <section class="espace-card" aria-labelledby="evaluation-titre">
+                <h2 id="evaluation-titre">Évaluation</h2>
+                <p class="espace-note mb-1" role="img" aria-label="{{ intervention.evaluation.note }} sur 5">{% for n in 1..5 %}<i class="bi {{ n <= intervention.evaluation.note ? 'bi-star-fill' : 'bi-star' }}"></i>{% endfor %}</p>
+                {% if intervention.evaluation.commentaire %}<p class="espace-texte mb-0">{{ intervention.evaluation.commentaire }}</p>{% endif %}
+            </section>
         {% endif %}
 
         <section class="espace-card" aria-labelledby="historique-titre">
