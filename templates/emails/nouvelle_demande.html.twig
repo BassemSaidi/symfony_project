@@ -1,0 +1,9 @@
+{% extends 'emails/_base.html.twig' %}
+
+{% block message %}<p>{{ intervention.demandeur }} a envoyé une demande qui correspond à votre spécialité.</p>{% endblock %}
+
+{# Pas de lien : seul l'intervenant affecté a accès à la demande #}
+{% block suite %}
+<p style="white-space:pre-line">{{ intervention.description }}</p>
+<p>Vous recevrez un autre message si elle vous est affectée.</p>
+{% endblock %}

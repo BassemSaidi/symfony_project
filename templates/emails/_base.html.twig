@@ -1,0 +1,14 @@
+{# Styles dans les balises : les messageries ignorent les feuilles de style #}
+<div style="max-width:560px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#14283d">
+    <p>Bonjour {{ destinataire.prenom }},</p>
+    {% block message %}{% endblock %}
+    <p>
+        <strong>Référence :</strong> {{ intervention.reference }}<br>
+        <strong>Titre :</strong> {{ intervention.titre }}<br>
+        <strong>Catégorie :</strong> {{ intervention.categorie.libelle }}<br>
+        <strong>Priorité :</strong> {{ intervention.priorite.libelle }}<br>
+        <strong>Échéance :</strong> {{ intervention.dateEcheance|date('d/m/Y H:i') }}
+    </p>
+    {% block suite %}<p><a href="{{ url('app_intervention', {id: intervention.id}) }}" style="color:#176de0">Ouvrir l’intervention</a></p>{% endblock %}
+    <p style="color:#657487;font-size:13px">Message automatique d’Intervenio, merci de ne pas y répondre.</p>
+</div>

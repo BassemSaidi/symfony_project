@@ -1,0 +1,15 @@
+parameters:
+    # Valeurs utilisées si .env ne les définit pas : aucun e-mail n'est envoyé.
+    env(MAILER_DSN): 'null://null'
+    env(MAILER_FROM): 'Intervenio <ne-pas-repondre@intervenio.test>'
+
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        headers:
+            From: '%env(MAILER_FROM)%'
+
+when@test:
+    framework:
+        mailer:
+            dsn: 'null://null'

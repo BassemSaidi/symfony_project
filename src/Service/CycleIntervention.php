@@ -20,6 +20,7 @@ final class CycleIntervention
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly Notificateur $notificateur,
+        private readonly ServiceEmail $email,
     ) {
     }
 
@@ -37,20 +38,26 @@ final class CycleIntervention
             $intervention->setReference(sprintf('INT-%s-%04d', $intervention->getDateDemande()->format('Y'), $intervention->getId()));
             $this->notificateur->nouvelleDemande($intervention);
         });
+        $this->email->nouvelleDemande($intervention);
     }
 
     /** Affecte la demande, ou change d'intervenant tant que le travail n'a pas commencé. */
     public function affecter(Intervention $intervention, User $intervenant, User $acteur): void
     {
-        $this->verrouiller($intervention, function () use ($intervention, $intervenant, $acteur): void {
+        $change = false;
+        $this->verrouiller($intervention, function () use ($intervention, $intervenant, $acteur, &$change): void {
             if (Statut::AFFECTEE !== $intervention->getStatut()) {
                 $this->changerStatut($intervention, Statut::AFFECTEE, $acteur);
             }
             if ($intervenant !== $intervention->getIntervenant()) {
                 $intervention->setIntervenant($intervenant);
                 $this->notificateur->affectation($intervention);
+                $change = true;
             }
         });
+        if ($change) {
+            $this->email->affectation($intervention);
+        }
     }
 
     public function demarrer(Intervention $intervention, User $acteur): void
@@ -70,6 +77,7 @@ final class CycleIntervention
             $intervention->setRapport($rapport);
             $this->notificateur->fin($intervention);
         });
+        $this->email->fin($intervention);
     }
 
     public function cloturer(Intervention $intervention, User $acteur): void
