@@ -22,11 +22,14 @@ foreach (['anonymous'=>302,'client'=>403,'technicien'=>403,'admin'=>200] as $rol
     $kernel = new Kernel('dev', (bool) $_SERVER['APP_DEBUG']);
     $kernel->boot();
     $db = $kernel->getContainer()->get('doctrine')->getConnection();
+    if (!str_contains((string) $db->fetchOne('SELECT DATABASE()'), 'adminmodules_test')) {
+        throw new RuntimeException('Refusing to run fixtures outside the isolated admin-modules test database.');
+    }
+    $db->beginTransaction();
     $request = Request::create('/admin/dashboard?period=7j&sort=asc&q=Test');
     $session = new Session(new MockArraySessionStorage());
     $request->setSession($session);
     if ($role !== 'anonymous') {
-        $db->executeStatement('CREATE TEMPORARY TABLE app_user AS SELECT * FROM app_user original WHERE 0');
         $user = new User('dashboard@example.invalid', $role);
         $user->setPassword('fixture');
         (new ReflectionProperty(User::class, 'id'))->setValue($user,1);
@@ -36,12 +39,11 @@ foreach (['anonymous'=>302,'client'=>403,'technicien'=>403,'admin'=>200] as $rol
         $request->cookies->set($session->getName(),$session->getId());
     }
     if ($role === 'admin') {
-        foreach (['client','technicien','facture','intervention','categorie_intervention','materiel','notification','account_invitation'] as $table) {
-            $db->executeStatement("CREATE TEMPORARY TABLE $table AS SELECT * FROM $table original WHERE 0");
-        }
         $stats = new DashboardStatistics($db);
         verify($stats->overview(1)['statuses'] === [], 'empty');
         $db->executeStatement("INSERT INTO client (id,user_id,type_client) VALUES (1,1,'test')");
+        $db->insert('app_user', ['id'=>2,'email'=>'dashboard-related@example.invalid','password'=>'fixture',
+            'roles'=>json_encode([User::ROLES['client']]),'actif'=>1,'created_at'=>date('Y-m-d H:i:s')]);
         $db->executeStatement("INSERT INTO categorie_intervention (id,nom,priorite_defaut,active) VALUES (1,'Test',2,1)");
         for ($i=1;$i<=9;$i++) {
             $db->executeStatement("INSERT INTO intervention (id,titre,description,adresse_intervention,statut,priorite,date_demande,cout_main_oeuvre,cout_total,client_id,categorie_id)
@@ -71,6 +73,7 @@ foreach (['anonymous'=>302,'client'=>403,'technicien'=>403,'admin'=>200] as $rol
         verify(!str_contains($response->getContent(), 'Revenus encaissés'), 'no revenue card');
         verify(str_contains($response->getContent(),'INT-8') && !str_contains($response->getContent(),'INT-9'), 'render');
     }
+    if ($db->isTransactionActive()) $db->rollBack();
     $db->close();
     $kernel->shutdown();
 }

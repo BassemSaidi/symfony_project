@@ -1,0 +1,90 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% set filters = {q:filters.query, period:'30j'} %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/admin-modules.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ asset('js/admin-modules.js') }}"></script>{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' %}{% endblock %}
+{% block content %}
+<section class="module-heading">
+    <div class="breadcrumbs"><a href="{{ path('space_admin') }}">Administration</a><i class="bi bi-chevron-right"></i><span>Gestion des utilisateurs</span></div>
+    <div class="heading-row"><div><p class="eyebrow"><i class="bi bi-people"></i> GESTION DES UTILISATEURS</p><h1>Techniciens</h1>
+        <p class="lead">Suivez les compétences, la disponibilité et la charge de votre équipe.</p></div>
+        <div class="heading-actions"><a class="secondary" href="{{ path('admin_specialites') }}"><i class="bi bi-award"></i>Gérer les spécialités</a><a class="primary" href="{{ path('invitations',{role:'technicien'}) }}"><i class="bi bi-person-plus"></i>Inviter un technicien</a></div>
+    </div>
+</section>
+{% include 'admin/_flash.html.twig' %}
+<section class="module-stats technician-stats" aria-label="Statistiques des techniciens">
+    {% for item in [
+        ['Total techniciens',stats.total,'bi-people','blue'],
+        ['Disponibles',stats.available,'bi-check-circle','green'],
+        ['Occupés',stats.busy,'bi-clock-history','orange'],
+        ['Indisponibles',stats.unavailable,'bi-slash-circle','red'],
+        ['Sans spécialité',stats.without_specialty,'bi-award','purple']
+    ] %}<article class="module-stat {{ item[3] }}"><span class="stat-icon"><i class="bi {{ item[2] }}"></i></span><div><strong>{{ item[1] }}</strong><span>{{ item[0] }}</span></div></article>{% endfor %}
+</section>
+<section class="module-panel">
+    <div class="panel-heading"><div><h2>Annuaire de l’équipe</h2><p>{{ count }} technicien{{ count>1?'s' }} · affichage mis à jour selon le planning courant</p></div>
+        <div class="view-switch" role="group" aria-label="Mode d’affichage"><button type="button" data-view="table" aria-pressed="true"><i class="bi bi-list-ul"></i><span>Tableau</span></button><button type="button" data-view="cards" aria-pressed="false"><i class="bi bi-grid"></i><span>Cartes</span></button></div></div>
+    <form class="module-filters technician-filters" method="get" action="{{ path('admin_technicians') }}" data-auto-filter>
+        <label class="search-field"><i class="bi bi-search"></i><input name="q" type="search" value="{{ filters.query }}" maxlength="100" placeholder="Nom, e-mail, matricule ou spécialité" aria-label="Rechercher un technicien"></label>
+        <select name="specialty" aria-label="Filtrer par spécialité"><option value="">Toutes les spécialités</option>{% for s in specialties %}<option value="{{ s.id }}" {{ filters.specialty==s.id?'selected' }}>{{ s.nom }}</option>{% endfor %}</select>
+        <select name="status" aria-label="Filtrer par disponibilité">
+            <option value="">Toutes les disponibilités</option>
+            {% for value,label in {available:'Disponible',busy:'Occupé',unavailable:'Indisponible',leave:'En congé',training:'En formation',absent:'Absent',inactive:'Compte désactivé ou archivé'} %}<option value="{{ value }}" {{ filters.status==value?'selected' }}>{{ label }}</option>{% endfor %}
+        </select>
+        <select name="department" aria-label="Filtrer par département"><option value="">Tous les départements</option>{% for department in departments %}<option value="{{ department }}" {{ filters.department==department?'selected' }}>{{ department }}</option>{% endfor %}</select>
+        <select name="sort" aria-label="Trier par"><option value="name" {{ filters.sort=='name'?'selected' }}>Nom</option><option value="matricule" {{ filters.sort=='matricule'?'selected' }}>Matricule</option><option value="department" {{ filters.sort=='department'?'selected' }}>Département</option></select>
+        <input type="hidden" name="dir" value="{{ filters.direction }}"><select name="size" aria-label="Techniciens par page">{% for size in [10,25,50] %}<option value="{{ size }}" {{ filters.pageSize==size?'selected' }}>{{ size }} par page</option>{% endfor %}</select>
+        <button class="secondary" type="submit"><i class="bi bi-funnel"></i>Filtrer</button>
+        {% if filters.query or filters.department or filters.specialty or filters.status %}<a class="reset-link" href="{{ path('admin_technicians') }}">Réinitialiser</a>{% endif %}
+    </form>
+    {% if rows %}
+    <div class="technician-table-view" data-results-view="table">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau des techniciens">
+            <table class="module-table technician-table"><thead><tr><th>Technicien</th><th>Compétences</th><th>Département</th><th>Disponibilité</th><th>Interventions</th><th>Prochaine intervention</th><th>Actions</th></tr></thead><tbody>
+            {% for item in rows %}
+                {% set availability = {available:['Disponible','green'],busy:['Occupé','blue'],unavailable:['Indisponible','red'],leave:['En congé','purple'],training:['En formation','orange'],absent:['Absent','gray'],inactive:['Compte inactif','gray']}[item.availability] ?? ['Non renseignée','gray'] %}
+                <tr><td><a class="technician-identity" href="{{ path('admin_user',{id:item.user_id}) }}">
+                    <span class="person-avatar">{{ ((item.prenom|default('')|first ~ item.nom|default('')|first) ?: item.email|first)|upper }}</span>
+                    <span><strong>{{ (item.prenom ~ ' ' ~ item.nom)|trim ?: 'Sans nom' }}</strong><small>{{ item.matricule }} · {{ item.email }} · {{ item.telephone ?: 'Téléphone non renseigné' }}</small><small class="account-state {{ item.actif and item.archived_at is null?'active':'inactive' }}">{{ item.archived_at is not null?'Compte archivé':(item.actif?'Compte actif':'Compte désactivé') }}</small></span></a></td>
+                    <td><div class="table-badges">{% if item.specialties %}{% for label in item.specialties|split('|||') %}<span class="skill-badge">{{ label }}</span>{% endfor %}{% elseif item.legacy_specialite %}<span class="skill-badge legacy">{{ item.legacy_specialite }}</span>{% else %}<span class="muted-cell">Aucune spécialité</span>{% endif %}</div></td>
+                    <td>{{ item.departement ?: '—' }}</td>
+                    <td><span class="status-badge {{ availability[1] }}"><i class="status-dot"></i>{{ availability[0] }}</span><small class="declared-availability">Déclarée : {{ item.disponible?'Disponible':'Indisponible' }}</small></td>
+                    <td><div class="work-counts"><strong>{{ item.assigned_count }}</strong><small>affectées</small><span>{{ item.in_progress_count }} en cours · {{ item.completed_count }} terminées</span></div></td>
+                    <td>{% if item.next_start %}<strong>{{ item.next_start|date('d/m/Y à H:i') }}</strong><small class="table-description">{{ item.next_title }}</small>{% else %}<span class="muted-cell">Aucune planifiée</span>{% endif %}</td>
+                    <td><div class="row-actions">
+                        <a class="icon-button" href="{{ path('admin_user',{id:item.user_id}) }}" aria-label="Consulter le profil"><i class="bi bi-person-vcard"></i></a>
+                        <a class="icon-button" href="{{ path('admin_technician_specialties',{id:item.technician_id}) }}" aria-label="Gérer les spécialités"><i class="bi bi-award"></i></a>
+                        <a class="icon-button" href="{{ path('admin_disponibilites',{technicien:item.technician_id}) }}" aria-label="Gérer les disponibilités"><i class="bi bi-calendar2-week"></i></a>
+                        <a class="icon-button" href="{{ path('admin_planning',{technicien:item.technician_id}) }}" aria-label="Consulter le planning"><i class="bi bi-calendar3"></i></a>
+                        <a class="icon-button" href="{{ path('admin_technician_history',{id:item.technician_id}) }}" aria-label="Consulter l’historique"><i class="bi bi-clock-history"></i></a>
+                    </div></td></tr>
+            {% endfor %}
+            </tbody></table>
+        </div>
+    </div>
+    <div class="technician-card-view" data-results-view="cards" hidden>
+        {% for item in rows %}
+            {% set availability = {available:['Disponible','green'],busy:['Occupé','blue'],unavailable:['Indisponible','red'],leave:['En congé','purple'],training:['En formation','orange'],absent:['Absent','gray'],inactive:['Compte inactif','gray']}[item.availability] ?? ['Non renseignée','gray'] %}
+            <article class="technician-card">
+                <div class="technician-card-top"><span class="person-avatar large">{{ ((item.prenom|default('')|first ~ item.nom|default('')|first) ?: item.email|first)|upper }}</span><span class="status-badge {{ availability[1] }}"><i class="status-dot"></i>{{ availability[0] }}</span></div>
+                <h3>{{ (item.prenom ~ ' ' ~ item.nom)|trim ?: 'Sans nom' }}</h3><p class="technician-email">{{ item.email }} · {{ item.telephone ?: 'Téléphone non renseigné' }}</p><p class="technician-code">{{ item.matricule }} · {{ item.departement ?: 'Sans département' }}</p>
+                <span class="status-badge {{ item.actif and item.archived_at is null?'green':'gray' }}">{{ item.archived_at is not null?'Compte archivé':(item.actif?'Compte actif':'Compte désactivé') }}</span>
+                <small class="declared-availability">Disponibilité déclarée : {{ item.disponible?'Disponible':'Indisponible' }}</small>
+                <div class="table-badges card-skills">{% if item.specialties %}{% for label in item.specialties|split('|||') %}<span class="skill-badge">{{ label }}</span>{% endfor %}{% elseif item.legacy_specialite %}<span class="skill-badge legacy">{{ item.legacy_specialite }}</span>{% else %}<span class="muted-cell">Aucune spécialité</span>{% endif %}</div>
+                <div class="card-metrics"><span><strong>{{ item.assigned_count }}</strong> affectées</span><span><strong>{{ item.in_progress_count }}</strong> en cours</span><span><strong>{{ item.completed_count }}</strong> terminées</span></div>
+                {% if item.next_start %}<p class="next-work"><i class="bi bi-calendar-event"></i>{{ item.next_start|date('d/m/Y à H:i') }} · {{ item.next_title }}</p>{% endif %}
+                <div class="card-actions"><a href="{{ path('admin_user',{id:item.user_id}) }}">Profil</a><a href="{{ path('admin_technician_specialties',{id:item.technician_id}) }}">Compétences</a><a href="{{ path('admin_disponibilites',{technicien:item.technician_id}) }}">Disponibilités</a><a href="{{ path('admin_planning',{technicien:item.technician_id}) }}">Planning</a><a href="{{ path('admin_technician_history',{id:item.technician_id}) }}">Historique</a></div>
+            </article>
+        {% endfor %}
+    </div>
+    <nav class="pagination" aria-label="Pagination"><span>Page {{ page }} sur {{ pages }}</span><div class="pagination-links">
+        {% for n in 1..pages %}{% if n==1 or n==pages or (n>=page-2 and n<=page+2) %}
+            <a href="{{ path('admin_technicians',{q:filters.query,department:filters.department,specialty:filters.specialty,status:filters.status,sort:filters.sort,dir:filters.direction,size:filters.pageSize,page:n}) }}" {% if n==page %}aria-current="page"{% endif %}>{{ n }}</a>
+        {% elseif n==page-3 or n==page+3 %}<span aria-hidden="true">…</span>{% endif %}{% endfor %}
+    </div></nav>
+    {% else %}
+    <div class="module-empty"><span><i class="bi bi-person-search"></i></span><h3>Aucun technicien correspondant</h3><p>Ajustez vos filtres ou invitez un nouveau technicien.</p><a class="secondary" href="{{ path('invitations',{role:'technicien'}) }}">Inviter un technicien</a></div>
+    {% endif %}
+</section>
+{% endblock %}

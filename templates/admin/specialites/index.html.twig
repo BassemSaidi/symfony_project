@@ -1,0 +1,102 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% set name = name|default('Administrateur') %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/admin-modules.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ asset('js/admin-modules.js') }}"></script>{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' with {filters:{}} %}{% endblock %}
+{% block content %}
+<section class="module-heading">
+    <div class="breadcrumbs"><a href="{{ path('space_admin') }}">Administration</a><i class="bi bi-chevron-right"></i><span>Gestion des utilisateurs</span></div>
+    <div class="heading-row">
+        <div><p class="eyebrow"><i class="bi bi-award"></i> COMPÉTENCES & ÉQUIPE</p><h1>Gestion des spécialités</h1>
+            <p class="lead">Structurez les compétences disponibles et reliez-les aux techniciens et catégories.</p></div>
+        <button class="primary" type="button" data-dialog-open="specialite-editor-new"><i class="bi bi-plus-lg"></i>Nouvelle spécialité</button>
+    </div>
+</section>
+{% include 'admin/_flash.html.twig' %}
+<section class="module-stats" aria-label="Statistiques des spécialités">
+    {% for item in [
+        ['Toutes les spécialités',stats.total,'bi-award','blue'],
+        ['Actives',stats.active,'bi-check-circle','green'],
+        ['Désactivées',stats.inactive,'bi-slash-circle','orange'],
+        ['Techniciens sans spécialité',stats.technicians_without_specialty,'bi-person-exclamation','purple']
+    ] %}
+        <article class="module-stat {{ item[3] }}"><span class="stat-icon"><i class="bi {{ item[2] }}"></i></span><div><strong>{{ item[1] }}</strong><span>{{ item[0] }}</span></div></article>
+    {% endfor %}
+</section>
+<section class="module-panel">
+    <div class="panel-heading"><div><h2>Répertoire des spécialités</h2><p>{{ total }} résultat{{ total>1?'s' }}</p></div>
+        <a class="quiet-action" href="{{ path('admin_technicians') }}"><i class="bi bi-people"></i>Voir les techniciens</a></div>
+    <form class="module-filters" method="get" action="{{ path('admin_specialites') }}" data-auto-filter>
+        <label class="search-field"><i class="bi bi-search"></i><input name="q" type="search" value="{{ query }}" maxlength="100" placeholder="Rechercher un nom ou une description" aria-label="Rechercher une spécialité"></label>
+        <select name="status" aria-label="Filtrer par statut"><option value="">Tous les statuts</option>{% for key,label in statuses %}<option value="{{ key }}" {{ status==key?'selected' }}>{{ label }}</option>{% endfor %}</select>
+        <select name="sort" aria-label="Trier par"><option value="name" {{ sort=='name'?'selected' }}>Nom A–Z</option><option value="created" {{ sort=='created'?'selected' }}>Date de création</option><option value="technicians" {{ sort=='technicians'?'selected' }}>Techniciens associés</option><option value="id" {{ sort=='id'?'selected' }}>Identifiant</option></select>
+        <button class="secondary" type="submit"><i class="bi bi-funnel"></i>Filtrer</button>
+        {% if query or status %}<a class="reset-link" href="{{ path('admin_specialites') }}">Réinitialiser</a>{% endif %}
+    </form>
+    {% if rows %}
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau des spécialités">
+        <table class="module-table">
+            <thead><tr><th>ID</th><th>Spécialité</th><th>Description</th><th>Techniciens</th><th>Catégories</th><th>Statut</th><th>Création</th><th>Actions</th></tr></thead>
+            <tbody>{% for item in rows %}
+                {% set archived = item.archived_at is not null %}
+                <tr>
+                    <td class="muted-cell">#{{ item.id }}</td>
+                    <td><strong>{{ item.nom }}</strong></td>
+                    <td class="description-cell">{{ item.description ?: 'Aucune description' }}</td>
+                    <td><a class="count-pill" href="{{ path('admin_technicians',{specialty:item.id}) }}" aria-label="Voir les techniciens associés"><i class="bi bi-people"></i>{{ item.technician_count }}</a></td>
+                    <td><span class="count-pill"><i class="bi bi-tags"></i>{{ item.category_count }}</span></td>
+                    <td><span class="status-badge {{ archived?'gray':(item.active?'green':'orange') }}">{{ archived?'Archivée':(item.active?'Active':'Désactivée') }}</span></td>
+                    <td>{{ item.created_at|date('d/m/Y') }}</td>
+                    <td><div class="row-actions">
+                        {% if not archived %}<button class="icon-button" type="button" aria-label="Modifier {{ item.nom }}" data-dialog-open="specialite-editor-{{ item.id }}"><i class="bi bi-pencil"></i></button>{% endif %}
+                        <form method="post" action="{{ path('admin_specialite_action',{id:item.id,action:archived?'restore':(item.active?'deactivate':'activate')}) }}" data-confirm="{{ archived?'Restaurer cette spécialité ?':(item.active?'Désactiver cette spécialité ?':'Activer cette spécialité ?') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('specialite.' ~ (archived?'restore':(item.active?'deactivate':'activate')) ~ '.' ~ item.id) }}">
+                            <button class="icon-button" aria-label="{{ archived?'Restaurer':(item.active?'Désactiver':'Activer') }} {{ item.nom }}"><i class="bi bi-{{ archived?'arrow-counterclockwise':(item.active?'pause-circle':'play-circle') }}"></i></button>
+                        </form>
+                        {% if not archived %}<form method="post" action="{{ path('admin_specialite_action',{id:item.id,action:'archive'}) }}" data-confirm="Archiver cette spécialité ? Ses associations historiques seront conservées.">
+                            <input type="hidden" name="_token" value="{{ csrf_token('specialite.archive.' ~ item.id) }}"><button class="icon-button danger-icon" aria-label="Archiver {{ item.nom }}"><i class="bi bi-archive"></i></button>
+                        </form>{% endif %}
+                    </div></td>
+                </tr>
+                {% if not archived %}
+                <dialog class="module-dialog" id="specialite-editor-{{ item.id }}" aria-labelledby="specialite-title-{{ item.id }}" {% if openForm and form.id is same as(item.id) %}data-reopen{% endif %}>
+                    <form method="post" action="{{ path('admin_specialites') }}" class="module-form">
+                        <div class="dialog-heading"><div><span class="eyebrow">SPÉCIALITÉ #{{ item.id }}</span><h2 id="specialite-title-{{ item.id }}">Modifier la spécialité</h2></div><button type="button" class="icon-button" data-dialog-close aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+                        <input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="_token" value="{{ csrf_token('specialite.edit.' ~ item.id) }}">
+                        <label>Nom <input name="nom" required maxlength="255" value="{{ openForm and form.id is same as(item.id)?form.nom:item.nom }}"></label>
+                        {% if openForm and form.id is same as(item.id) and errors.nom is defined %}<span class="field-error">{{ errors.nom }}</span>{% endif %}
+                        <label>Description <textarea name="description" rows="4" maxlength="5000">{{ openForm and form.id is same as(item.id)?form.description:item.description }}</textarea></label>
+                        {% if openForm and form.id is same as(item.id) and errors.description is defined %}<span class="field-error">{{ errors.description }}</span>{% endif %}
+                        <div class="dialog-actions"><button type="button" class="secondary" data-dialog-close>Annuler</button><button class="primary"><i class="bi bi-check2"></i>Enregistrer</button></div>
+                    </form>
+                </dialog>
+                {% endif %}
+            {% endfor %}</tbody>
+        </table>
+    </div>
+    <nav class="pagination" aria-label="Pagination">
+        <span>Page {{ page }} sur {{ pages }}</span><div class="pagination-links">
+            {% for n in 1..pages %}{% if n==1 or n==pages or (n>=page-2 and n<=page+2) %}
+                <a href="{{ path('admin_specialites',{q:query,status:status,sort:sort,page:n}) }}" {% if n==page %}aria-current="page"{% endif %}>{{ n }}</a>
+            {% elseif n==page-3 or n==page+3 %}<span aria-hidden="true">…</span>{% endif %}{% endfor %}
+        </div>
+    </nav>
+    {% else %}
+    <div class="module-empty"><span><i class="bi bi-award"></i></span><h3>Aucune spécialité trouvée</h3><p>Modifiez les filtres ou créez une spécialité pour commencer.</p><button class="secondary" data-dialog-open="specialite-editor-new">Créer une spécialité</button></div>
+    {% endif %}
+</section>
+<dialog class="module-dialog" id="specialite-editor-new" aria-labelledby="specialite-title-new" {% if openForm and form.id is null %}data-reopen{% endif %}>
+    <form method="post" action="{{ path('admin_specialites') }}" class="module-form">
+        <div class="dialog-heading"><div><span class="eyebrow">NOUVELLE COMPÉTENCE</span><h2 id="specialite-title-new">Créer une spécialité</h2></div><button type="button" class="icon-button" data-dialog-close aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+        <input type="hidden" name="_token" value="{{ csrf_token('specialite.create') }}">
+        <label>Nom <input name="nom" required maxlength="255" value="{{ openForm and form.id is null?form.nom:'' }}" autocomplete="off"></label>
+        {% if errors.nom is defined and openForm and form.id is null %}<span class="field-error">{{ errors.nom }}</span>{% endif %}
+        <label>Description <textarea name="description" rows="4" maxlength="5000">{{ openForm and form.id is null?form.description:'' }}</textarea></label>
+        {% if errors.description is defined and openForm and form.id is null %}<span class="field-error">{{ errors.description }}</span>{% endif %}
+        <p class="form-hint"><i class="bi bi-info-circle"></i>Les noms sont normalisés et uniques, sans distinction de casse.</p>
+        <div class="dialog-actions"><button type="button" class="secondary" data-dialog-close>Annuler</button><button class="primary"><i class="bi bi-plus-lg"></i>Créer</button></div>
+    </form>
+</dialog>
+<div class="toast-stack" role="status" aria-live="polite">{% for message in app.flashes('success') %}<div class="toast-message"><i class="bi bi-check-circle"></i>{{ message }}</div>{% endfor %}{% for message in app.flashes('error') %}<div class="toast-message error"><i class="bi bi-exclamation-circle"></i>{{ message }}</div>{% endfor %}</div>
+{% endblock %}

@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Repository\AdminUsers;
 use App\Service\{AccountEditor,AccountManager};
+use App\Service\{SpecialiteManager,TechnicienDirectory};
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request,Response};
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,7 +18,13 @@ final class AdminUserController extends AbstractController
 {
     private const LABELS = ['roles'=>AdminUsers::ROLES,'states'=>AdminUsers::STATES,'actions'=>AccountManager::ACTIONS];
 
-    public function __construct(private readonly AdminUsers $users, private readonly AccountManager $manager, private readonly AccountEditor $editor) {}
+    public function __construct(
+        private readonly AdminUsers $users,
+        private readonly AccountManager $manager,
+        private readonly AccountEditor $editor,
+        private readonly TechnicienDirectory $technicians,
+        private readonly SpecialiteManager $specialites
+    ) {}
 
     #[Route('/users', name:'admin_users', methods:['GET'])]
     #[Route('/clients', name:'admin_clients', defaults:['scope'=>'client'], methods:['GET'])]
@@ -28,6 +35,19 @@ final class AdminUserController extends AbstractController
         $archive = $request->attributes->get('_route')==='admin_archives';
         $scope = $request->attributes->get('scope','');
         $directory = $scope ? $request->attributes->get('_route') : 'admin_users';
+        if ($scope === 'technicien') {
+            try {
+                $data = $this->technicians->listing($request->query->all());
+            } catch (\InvalidArgumentException $e) {
+                throw $this->createBadRequestException($e->getMessage());
+            }
+            return $this->render('admin/techniciens/index.html.twig', $data + [
+                'title' => 'Techniciens',
+                'name' => trim(($actor->getPrenom() ?? '').' '.($actor->getNom() ?? '')) ?: 'Administrateur',
+                'unread' => $this->users->summary($actor->getId())['unread'],
+                'specialties' => $this->specialites->options(),
+            ])->setPrivate()->setCache(['no_store' => true]);
+        }
         $input = clone $request->query;
         if ($scope) {
             $input->set('role',$scope);

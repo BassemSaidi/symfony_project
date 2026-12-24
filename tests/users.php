@@ -42,9 +42,10 @@ $kernel->boot();
 $container = $kernel->getContainer();
 $em = $container->get('doctrine')->getManager();
 $db = $em->getConnection();
-foreach (['app_user','client','technicien','intervention','facture','notification','account_invitation'] as $table) {
-    $db->executeStatement("CREATE TEMPORARY TABLE $table AS SELECT * FROM $table original WHERE 0");
+if (!str_contains((string) $db->fetchOne('SELECT DATABASE()'), 'adminmodules_test')) {
+    throw new RuntimeException('Refusing to run fixtures outside the isolated admin-modules test database.');
 }
+$db->beginTransaction();
 $db->executeStatement('SET @users_test=1');
 $guard = static function () use ($db) {
     if ((int)$db->fetchOne('SELECT @users_test')!==1) throw new RuntimeException('Test connection lost');
@@ -59,6 +60,7 @@ for ($id=1;$id<=15;$id++) {
         'actif'=>1,'session_version'=>0,'created_at'=>date('Y-m-d H:i:s'),'prenom'=>'Alice','nom'=>'Test','departement'=>'IT']);
 }
 $db->insert('client',['id'=>12,'user_id'=>2,'type_client'=>'particulier']);
+$db->insert('categorie_intervention',['id'=>1,'nom'=>'Test catégorie','priorite_defaut'=>2,'active'=>1]);
 $db->insert('technicien',['id'=>13,'user_id'=>3,'matricule'=>'ABC-123','disponible'=>1,'tarif_horaire'=>'12.00']);
 $db->insert('intervention',['id'=>1,'client_id'=>12,'technicien_id'=>13,'statut'=>'cloturee','titre'=>'Test','description'=>'Test',
     'adresse_intervention'=>'Test','priorite'=>1,'date_demande'=>date('Y-m-d H:i:s'),'cout_main_oeuvre'=>0,'cout_total'=>0,'categorie_id'=>1]);
@@ -88,7 +90,8 @@ check($clients->isOk() && str_contains($clients->getContent(),'<h1>Clients</h1>'
     && str_contains($clients->getContent(),'href="/admin/clients" aria-current="page"'),'clients page');
 $technicians = $http('/admin/techniciens',$session);
 check($technicians->isOk() && str_contains($technicians->getContent(),'<h1>Techniciens</h1>')
-    && str_contains($technicians->getContent(),'ABC-123') && !str_contains($technicians->getContent(),'test2@example.invalid'),'technicians page');
+    && str_contains($technicians->getContent(),'ABC-123') && !str_contains($technicians->getContent(),'test2@example.invalid'),
+    'technicians page');
 check($http("$root?role=client",$session)->isRedirect('/admin/clients'),'role navigation');
 check(str_contains($http('/admin/clients?page=2',$session,null,true)->getContent(),'/admin/clients?'),'scoped pagination');
 $partial = $http("$root?role=technicien&status=active&q=ABC-123&department=IT&period=7",$session,null,true);
@@ -156,4 +159,5 @@ $change('restore');
 check($repo->find(2)['status']==='disabled' && $repo->find(2)['interventions']==1 && $repo->find(2)['profile_id']==12,'disabled restoration with history');
 $invite = $http('/admin/invitations?role=technicien',$session);
 check($invite->isOk() && str_contains($invite->getContent(),'value="technicien" selected'),'invitation role');
+if ($db->isTransactionActive()) $db->rollBack();
 $db->close();

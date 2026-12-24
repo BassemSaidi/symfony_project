@@ -1,0 +1,24 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/admin-modules.css') }}">{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' with {filters:{}} %}{% endblock %}
+{% block content %}
+<section class="module-heading">
+    <div class="breadcrumbs"><a href="{{ path('admin_technicians') }}">Techniciens</a><i class="bi bi-chevron-right"></i><span>Historique</span></div>
+    <div class="heading-row"><div><p class="eyebrow"><i class="bi bi-clock-history"></i> DOSSIER TECHNICIEN</p><h1>Historique des interventions</h1>
+        <p class="lead">{{ (technician.prenom ~ ' ' ~ technician.nom)|trim ?: technician.matricule }} · {{ technician.matricule }} · {{ technician.email }}</p></div>
+        <a class="secondary" href="{{ path('admin_technicians') }}"><i class="bi bi-arrow-left"></i>Retour à l’équipe</a></div>
+</section>
+<section class="module-panel">
+    <div class="panel-heading"><div><h2>Interventions liées</h2><p>Jusqu’aux 100 interventions les plus récentes. Les historiques sont conservés.</p></div></div>
+    {% if interventions %}
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Historique des interventions">
+        <table class="module-table"><thead><tr><th>Référence</th><th>Intervention</th><th>Catégorie</th><th>Statut</th><th>Demande</th><th>Planification</th></tr></thead><tbody>
+        {% for item in interventions %}<tr><td class="muted-cell">INT-{{ item.id }}</td><td><strong>{{ item.titre }}</strong></td><td>{{ item.categorie }}</td>
+            <td><span class="status-badge {{ item.statut=='terminee' or item.statut=='cloturee'?'green':(item.statut=='en_cours'?'orange':(item.statut=='annulee'?'gray':'blue')) }}">{{ {en_attente:'En attente',en_cours:'En cours',terminee:'Terminée',cloturee:'Clôturée',annulee:'Annulée',planifiee:'Planifiée',affectee:'Affectée'}[item.statut] ?? item.statut|replace({'_':' '})|capitalize }}</span></td>
+            <td>{{ item.date_demande|date('d/m/Y') }}</td><td>{{ item.date_planifiee ? item.date_planifiee|date('d/m/Y à H:i') : 'Non planifiée' }}{% if item.date_fin_planifiee %}<small class="table-description">jusqu’à {{ item.date_fin_planifiee|date('H:i d/m/Y') }}</small>{% endif %}</td></tr>
+        {% endfor %}</tbody></table>
+    </div>
+    {% else %}<div class="module-empty"><span><i class="bi bi-clipboard2-x"></i></span><h3>Aucune intervention liée</h3><p>L’historique apparaîtra ici après les premières affectations.</p></div>{% endif %}
+</section>
+{% endblock %}

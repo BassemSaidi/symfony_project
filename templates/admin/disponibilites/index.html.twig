@@ -1,0 +1,67 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/admin-modules.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ asset('js/admin-modules.js') }}"></script>{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' with {filters:{}} %}{% endblock %}
+{% block content %}
+<section class="module-heading">
+    <div class="breadcrumbs"><a href="{{ path('admin_technicians') }}">Techniciens</a><i class="bi bi-chevron-right"></i><span>Disponibilités</span></div>
+    <div class="heading-row"><div><p class="eyebrow"><i class="bi bi-calendar2-week"></i> ORGANISATION DE L’ÉQUIPE</p><h1>Disponibilités</h1>
+        <p class="lead">Déclarez les périodes d’absence et consultez les créneaux qui bloquent le planning.</p></div>
+        <a class="secondary" href="{{ path('admin_planning') }}"><i class="bi bi-calendar3"></i>Voir le planning</a></div>
+</section>
+{% include 'admin/_flash.html.twig' %}
+<div class="availability-layout">
+    <section class="module-panel availability-editor">
+        <div class="panel-heading"><div><h2>{{ editing ? 'Modifier l’indisponibilité' : 'Déclarer une indisponibilité' }}</h2><p>Les conflits avec les interventions actives sont vérifiés côté serveur.</p></div></div>
+        {% if errors._ is defined %}<div class="inline-alert" role="alert"><i class="bi bi-exclamation-triangle"></i>{{ errors._ }}</div>{% endif %}
+        <form method="post" action="{{ editing ? path('admin_disponibilite_edit',{id:editing}) : path('admin_disponibilites') }}" class="module-form">
+            <input type="hidden" name="_token" value="{{ csrf_token(editing ? 'indisponibilite.edit.' ~ editing : 'indisponibilite.create') }}">
+            <label>Technicien <select name="technicien_id" required>
+                <option value="">Sélectionner un technicien</option>
+                {% for technician in technicians %}<option value="{{ technician.id }}" {{ form.technicien_id|default(technicianFilter)==technician.id?'selected' }}>{{ (technician.prenom ~ ' ' ~ technician.nom)|trim ?: technician.matricule }} · {{ technician.matricule }}</option>{% endfor %}
+            </select></label>
+            {% if errors.technicien_id is defined %}<span class="field-error">{{ errors.technicien_id }}</span>{% endif %}
+            <div class="form-grid">
+                <label>Début <input type="datetime-local" name="date_debut" required value="{{ form.date_debut|default('') }}"></label>
+                <label>Fin <input type="datetime-local" name="date_fin" required value="{{ form.date_fin|default('') }}"></label>
+            </div>
+            {% if errors.date_fin is defined %}<span class="field-error">{{ errors.date_fin }}</span>{% endif %}
+            <label>Motif <select name="motif" required><option value="">Sélectionner un motif</option>
+                {% for key,label in motifs %}<option value="{{ key }}" {{ form.motif|default('')==key?'selected' }}>{{ label }}</option>{% endfor %}
+            </select></label>
+            {% if errors.motif is defined %}<span class="field-error">{{ errors.motif }}</span>{% endif %}
+            <label>Observation <textarea name="observation" rows="4" maxlength="500" placeholder="Information utile à l’organisation de l’équipe">{{ form.observation|default('') }}</textarea><small>Visible uniquement par les administrateurs · 500 caractères maximum.</small></label>
+            {% if errors.observation is defined %}<span class="field-error">{{ errors.observation }}</span>{% endif %}
+            <div class="dialog-actions">{% if editing %}<a class="secondary" href="{{ path('admin_disponibilites') }}">Annuler</a>{% endif %}<button class="primary"><i class="bi bi-check2"></i>{{ editing?'Enregistrer les changements':'Enregistrer l’indisponibilité' }}</button></div>
+        </form>
+        <div class="form-note"><i class="bi bi-shield-check"></i><span>Le motif et l’observation sont réservés à l’administration. Une indisponibilité annulée ne bloque plus les nouveaux créneaux.</span></div>
+    </section>
+    <section class="module-panel availability-list">
+        <div class="panel-heading"><div><h2>Historique des indisponibilités</h2><p>{{ rows|length }} entrée{{ rows|length>1?'s' }} · 200 plus récentes</p></div>
+            {% if technicianFilter %}<a class="quiet-action" href="{{ path('admin_disponibilites') }}">Afficher toutes</a>{% endif %}</div>
+        {% if rows %}<div class="availability-items">
+            {% for item in rows %}
+            <article class="absence-item {{ item.statut=='annulee'?'cancelled' }}">
+                <div class="absence-icon {{ item.motif in ['conge']?'purple':(item.motif=='formation'?'teal':'red') }}"><i class="bi bi-{{ item.motif=='formation'?'mortarboard':(item.motif=='conge'?'airplane':'calendar-x') }}"></i></div>
+                <div class="absence-content"><div class="absence-title"><strong>{{ (item.prenom ~ ' ' ~ item.nom)|trim ?: item.matricule }}</strong><span class="status-badge {{ item.statut=='active'?'green':'gray' }}">{{ item.statut=='active'?'Active':'Annulée' }}</span></div>
+                    <p class="absence-meta">{{ item.matricule }} · {{ motifs[item.motif] ?? 'Indisponibilité' }}</p>
+                    <p class="absence-time"><i class="bi bi-calendar-event"></i>{{ item.date_debut|date('d/m/Y à H:i') }} → {{ item.date_fin|date('d/m/Y à H:i') }}</p>
+                    {% if item.observation %}<p class="absence-observation">{{ item.observation }}</p>{% endif %}
+                    <small>Créée le {{ item.created_at|date('d/m/Y à H:i') }} · {{ item.created_by_email }}</small>
+                </div>
+                {% if item.statut=='active' %}<div class="row-actions">
+                    <a class="icon-button" href="{{ path('admin_disponibilite_edit',{id:item.id}) }}" aria-label="Modifier l’indisponibilité"><i class="bi bi-pencil"></i></a>
+                    <form method="post" action="{{ path('admin_disponibilite_cancel',{id:item.id}) }}" data-confirm="Annuler cette indisponibilité ? Elle ne bloquera plus le planning.">
+                        <input type="hidden" name="_token" value="{{ csrf_token('indisponibilite.cancel.' ~ item.id) }}"><button class="icon-button danger-icon" aria-label="Annuler l’indisponibilité"><i class="bi bi-x-circle"></i></button>
+                    </form>
+                </div>{% endif %}
+            </article>
+            {% endfor %}
+        </div>{% else %}
+        <div class="module-empty"><span><i class="bi bi-calendar-check"></i></span><h3>Aucune indisponibilité</h3><p>Les périodes déclarées apparaîtront ici.</p></div>
+        {% endif %}
+    </section>
+</div>
+<div class="toast-stack" role="status" aria-live="polite">{% for message in app.flashes('success') %}<div class="toast-message"><i class="bi bi-check-circle"></i>{{ message }}</div>{% endfor %}{% for message in app.flashes('error') %}<div class="toast-message error"><i class="bi bi-exclamation-circle"></i>{{ message }}</div>{% endfor %}</div>
+{% endblock %}

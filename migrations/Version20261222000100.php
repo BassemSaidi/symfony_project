@@ -19,6 +19,7 @@ final class Version20261222000100 extends AbstractMigration
         $platform = $this->connection->getDatabasePlatform();
         $this->abortIf(!$platform instanceof AbstractMySQLPlatform && !$platform instanceof SQLitePlatform, 'SQLite ou MySQL/MariaDB requis.');
         $table = $schema->createTable('app_user');
+        $table->addOption('engine', 'InnoDB');
         $table->addColumn('id', 'integer', ['autoincrement'=>true]);
         $table->setPrimaryKey(['id']);
         $table->addColumn('email', 'string', ['length'=>180]);

@@ -1,0 +1,2 @@
+{% for message in app.flashes('success') %}<div class="inline-alert success-alert" role="status"><i class="bi bi-check-circle"></i>{{ message }}</div>{% endfor %}
+{% for message in app.flashes('error') %}<div class="inline-alert" role="alert"><i class="bi bi-exclamation-triangle"></i>{{ message }}</div>{% endfor %}

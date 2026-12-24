@@ -6,6 +6,8 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\Table(name: 'intervention')]
+#[ORM\Index(name: 'IDX_INTERVENTION_TECH_PLANNING', columns: ['technicien_id', 'statut', 'date_planifiee', 'date_fin_planifiee'])]
 class Intervention
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
@@ -43,6 +45,9 @@ class Intervention
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $datePlanifiee = null;
+
+    #[ORM\Column(name: 'date_fin_planifiee', nullable: true)]
+    private ?\DateTimeImmutable $dateFinPlanifiee = null;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $dateDebut = null;
@@ -163,6 +168,17 @@ class Intervention
     public function setDatePlanifiee(?\DateTimeImmutable $value): self
     {
         $this->datePlanifiee = $value;
+        return $this;
+    }
+
+    public function getDateFinPlanifiee(): ?\DateTimeImmutable { return $this->dateFinPlanifiee; }
+
+    public function setDateFinPlanifiee(?\DateTimeImmutable $value): self
+    {
+        if ($value !== null && $this->datePlanifiee !== null && $value <= $this->datePlanifiee) {
+            throw new \InvalidArgumentException('La fin planifiée doit suivre le début planifié.');
+        }
+        $this->dateFinPlanifiee = $value;
         return $this;
     }
 

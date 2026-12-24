@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 
 #[ORM\Entity]
 class Technicien
@@ -24,6 +26,16 @@ class Technicien
     #[ORM\Column]
     private bool $disponible = true;
 
+    #[ORM\ManyToMany(targetEntity: Specialite::class, inversedBy: 'techniciens')]
+    #[ORM\JoinTable(name: 'technicien_specialite',
+        joinColumns: [new ORM\JoinColumn(name: 'technicien_id', referencedColumnName: 'id')],
+        inverseJoinColumns: [new ORM\JoinColumn(name: 'specialite_id', referencedColumnName: 'id')],
+    )]
+    private Collection $specialites;
+
+    #[ORM\OneToMany(mappedBy: 'technicien', targetEntity: Indisponibilite::class)]
+    private Collection $indisponibilites;
+
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     private string $tarifHoraire = '0.00';
 
@@ -33,6 +45,8 @@ class Technicien
     ) {
         $this->setUser($user);
         $this->setMatricule($matricule);
+        $this->specialites = new ArrayCollection();
+        $this->indisponibilites = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -56,6 +70,24 @@ class Technicien
     }
 
     public function getSpecialite(): ?string { return $this->specialite; }
+
+    public function getSpecialites(): Collection { return $this->specialites; }
+
+    public function addSpecialite(Specialite $specialite): self
+    {
+        if (!$this->specialites->contains($specialite)) {
+            $this->specialites->add($specialite);
+        }
+        return $this;
+    }
+
+    public function removeSpecialite(Specialite $specialite): self
+    {
+        $this->specialites->removeElement($specialite);
+        return $this;
+    }
+
+    public function getIndisponibilites(): Collection { return $this->indisponibilites; }
 
     public function setSpecialite(?string $value): self
     {

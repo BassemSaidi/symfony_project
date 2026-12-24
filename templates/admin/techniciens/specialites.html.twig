@@ -1,0 +1,31 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/admin-modules.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ asset('js/admin-modules.js') }}"></script>{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' with {filters:{}} %}{% endblock %}
+{% block content %}
+<section class="module-heading">
+    <div class="breadcrumbs"><a href="{{ path('admin_technicians') }}">Techniciens</a><i class="bi bi-chevron-right"></i><span>Compétences</span></div>
+    <div class="heading-row"><div><p class="eyebrow"><i class="bi bi-person-gear"></i> ÉQUIPE TECHNIQUE</p><h1>Spécialités du technicien</h1>
+        <p class="lead">{{ name }} · Matricule {{ technician.matricule }}</p></div><a class="secondary" href="{{ path('admin_technicians') }}"><i class="bi bi-arrow-left"></i>Retour à l’équipe</a></div>
+</section>
+{% include 'admin/_flash.html.twig' %}
+<section class="module-panel assignment-panel">
+    <div class="panel-heading"><div><h2>Compétences associées</h2><p>Sélectionnez les spécialités actives détenues par ce technicien.</p></div></div>
+    {% if errors._ is defined %}<div class="inline-alert" role="alert"><i class="bi bi-exclamation-triangle"></i>{{ errors._ }}</div>{% endif %}
+    {% if technician.legacy_specialite and selected is empty %}<div class="notice-banner"><i class="bi bi-info-circle"></i><span>Ancienne valeur conservée : <strong>{{ technician.legacy_specialite }}</strong>. La migration la préserve sans l’effacer.</span></div>{% endif %}
+    <form method="post" action="{{ path('admin_technician_specialties',{id:technician.id}) }}" class="module-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('technician.specialties.' ~ technician.id) }}">
+        {% if options %}
+        <div class="specialty-options">{% for option in options %}
+            <label class="specialty-option"><input type="checkbox" name="specialites[]" value="{{ option.id }}" {{ option.id in selected?'checked' }}>
+                <span class="specialty-check"><i class="bi bi-check2"></i></span><span><strong>{{ option.nom }}</strong><small>{{ option.active?'Active':'Désactivée' }}</small></span>
+            </label>
+        {% endfor %}</div>
+        {% else %}
+        <div class="module-empty compact"><span><i class="bi bi-award"></i></span><h3>Aucune spécialité active</h3><p>Créez ou réactivez une spécialité avant de l’associer.</p><a class="secondary" href="{{ path('admin_specialites') }}">Gérer les spécialités</a></div>
+        {% endif %}
+        <div class="dialog-actions"><a class="secondary" href="{{ path('admin_technicians') }}">Annuler</a><button class="primary"><i class="bi bi-check2"></i>Enregistrer les compétences</button></div>
+    </form>
+</section>
+{% endblock %}

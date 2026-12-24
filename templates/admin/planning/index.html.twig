@@ -1,0 +1,48 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% set filters = {q:'',period:'30j',technicien:filters.technicien,specialite:filters.specialite} %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/admin-modules.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ asset('js/admin-planning.js') }}"></script>{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' %}{% endblock %}
+{% block content %}
+<section class="module-heading">
+    <div class="breadcrumbs"><a href="{{ path('space_admin') }}">Administration</a><i class="bi bi-chevron-right"></i><span>Gestion des interventions</span></div>
+    <div class="heading-row"><div><p class="eyebrow"><i class="bi bi-calendar3"></i> VUE D’ENSEMBLE</p><h1>Planning</h1>
+        <p class="lead">Consultez les interventions planifiées et les indisponibilités de l’équipe.</p></div>
+        <a class="primary" href="{{ path('admin_disponibilites') }}"><i class="bi bi-calendar-plus"></i>Déclarer une indisponibilité</a></div>
+</section>
+<section class="module-panel calendar-panel" id="planning-calendar" data-events-url="{{ path('admin_planning_events') }}" data-absence-url="{{ path('admin_disponibilites') }}" data-default-date="{{ 'now'|date('Y-m-d','Africa/Tunis') }}">
+    <div class="calendar-toolbar">
+        <div class="calendar-navigation"><button class="icon-button" type="button" data-calendar-step="-1" aria-label="Période précédente"><i class="bi bi-chevron-left"></i></button>
+            <button class="secondary today-button" type="button" data-calendar-today>Aujourd’hui</button>
+            <button class="icon-button" type="button" data-calendar-step="1" aria-label="Période suivante"><i class="bi bi-chevron-right"></i></button>
+            <h2 data-calendar-title>Planning</h2>
+        </div>
+        <div class="calendar-views" role="group" aria-label="Vue du calendrier">
+            {% for view,label in {month:'Mois',week:'Semaine',day:'Jour',list:'Liste'} %}<button type="button" data-calendar-view="{{ view }}" aria-pressed="{{ view=='month'?'true':'false' }}">{{ label }}</button>{% endfor %}
+        </div>
+    </div>
+    <div class="calendar-filters">
+        <label><span>Technicien</span><select data-calendar-filter="technicien"><option value="">Toute l’équipe</option>{% for tech in technicians %}<option value="{{ tech.id }}" {{ filters.technicien==tech.id?'selected' }}>{{ (tech.prenom ~ ' ' ~ tech.nom)|trim ?: tech.matricule }} · {{ tech.matricule }}</option>{% endfor %}</select></label>
+        <label><span>Spécialité</span><select data-calendar-filter="specialite"><option value="">Toutes les spécialités</option>{% for specialty in specialties %}<option value="{{ specialty.id }}" {{ filters.specialite==specialty.id?'selected' }}>{{ specialty.nom }}</option>{% endfor %}</select></label>
+        <label><span>Type</span><select data-calendar-filter="type"><option value="">Tous les événements</option><option value="intervention">Interventions</option><option value="indisponibilite">Indisponibilités</option></select></label>
+        <label><span>Disponibilité déclarée</span><select data-calendar-filter="disponibilite"><option value="">Toutes</option><option value="available">Disponible</option><option value="unavailable">Indisponible</option></select></label>
+        <label class="date-picker-label"><span>Aller à la date</span><input type="date" data-calendar-date value="{{ 'now'|date('Y-m-d','Africa/Tunis') }}"></label>
+    </div>
+    <div class="calendar-loading" data-calendar-loading aria-live="polite"><span class="spinner"></span>Chargement du planning…</div>
+    <div class="calendar-error" data-calendar-error role="alert" hidden></div>
+    <div class="calendar-grid" data-calendar-grid aria-live="polite"></div>
+    <div class="calendar-legend" aria-label="Légende">
+        {% for color,label in [['#176de0','Intervention planifiée'],['#d97706','Intervention en cours'],['#078262','Intervention terminée'],['#7852cf','Congé'],['#dc3957','Indisponibilité'],['#0e9f9a','Formation']] %}
+            <span><i style="--legend-color:{{ color }}"></i>{{ label }}</span>
+        {% endfor %}
+    </div>
+    <div class="calendar-footnote"><i class="bi bi-info-circle"></i>Les événements annulés sont affichés en gris. Les observations et informations personnelles ne sont pas incluses dans les données du calendrier.</div>
+</section>
+<dialog class="module-dialog event-dialog" data-event-dialog aria-labelledby="event-dialog-title">
+    <div class="module-form"><div class="dialog-heading"><div><span class="eyebrow">DÉTAIL DE L’ÉVÉNEMENT</span><h2 id="event-dialog-title" data-event-title>Événement</h2></div><button type="button" class="icon-button" data-dialog-close aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+        <dl class="event-details"><div><dt>Type</dt><dd data-event-kind>—</dd></div><div><dt>Technicien</dt><dd data-event-technician>—</dd></div><div><dt>Catégorie / statut</dt><dd data-event-status>—</dd></div><div><dt>Début</dt><dd data-event-start>—</dd></div><div><dt>Fin</dt><dd data-event-end>—</dd></div></dl>
+        <div class="dialog-actions"><a class="secondary" data-event-edit hidden href="#">Modifier l’indisponibilité</a><button type="button" class="primary" data-dialog-close>Fermer</button></div>
+    </div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% set name = name|default('Administrateur') %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/admin-modules.css') }}">{% endblock %}
+{% block scripts %}<script defer src="{{ asset('js/admin-modules.js') }}"></script>{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' with {filters:{}} %}{% endblock %}
+{% block content %}
+<section class="module-heading">
+    <div class="breadcrumbs"><a href="{{ path('space_admin') }}">Administration</a><i class="bi bi-chevron-right"></i><span>Gestion des interventions</span></div>
+    <div class="heading-row"><div><p class="eyebrow"><i class="bi bi-tags"></i> ORGANISATION DES INTERVENTIONS</p><h1>Gestion des catégories</h1>
+        <p class="lead">Définissez les domaines d’intervention, leur priorité et les compétences compatibles.</p></div>
+        <button class="primary" type="button" data-dialog-open="categorie-editor-new"><i class="bi bi-plus-lg"></i>Nouvelle catégorie</button></div>
+</section>
+{% include 'admin/_flash.html.twig' %}
+<section class="module-stats category-stats" aria-label="Statistiques des catégories">
+    {% for item in [
+        ['Toutes',stats.total,'bi-tags','blue'],
+        ['Actives',stats.active,'bi-check-circle','green'],
+        ['Désactivées',stats.inactive,'bi-slash-circle','orange'],
+        ['Archivées',stats.archived,'bi-archive','gray'],
+        ['Sans spécialité',stats.without_specialty,'bi-people','purple']
+    ] %}
+        <article class="module-stat {{ item[3] }}"><span class="stat-icon"><i class="bi {{ item[2] }}"></i></span><div><strong>{{ item[1] }}</strong><span>{{ item[0] }}</span></div></article>
+    {% endfor %}
+    {% if stats.most_requested %}<article class="module-stat teal"><span class="stat-icon"><i class="bi bi-graph-up-arrow"></i></span><div><strong class="stat-name">{{ stats.most_requested.nom }}</strong><span>Catégorie la plus demandée · {{ stats.most_requested.count }} intervention{{ stats.most_requested.count>1?'s' }}</span></div></article>{% endif %}
+</section>
+<section class="module-panel">
+    <div class="panel-heading"><div><h2>Répertoire des catégories</h2><p>{{ total }} résultat{{ total>1?'s' }} · Les catégories archivées restent liées à leur historique.</p></div>
+        <a class="quiet-action" href="{{ path('admin_planning') }}"><i class="bi bi-calendar3"></i>Ouvrir le planning</a></div>
+    <form class="module-filters" method="get" action="{{ path('admin_categories') }}" data-auto-filter>
+        <label class="search-field"><i class="bi bi-search"></i><input name="q" type="search" value="{{ query }}" maxlength="100" placeholder="Rechercher une catégorie" aria-label="Rechercher une catégorie"></label>
+        <select name="status" aria-label="Filtrer par statut"><option value="">Tous les statuts</option>{% for key,label in statuses %}<option value="{{ key }}" {{ status==key?'selected' }}>{{ label }}</option>{% endfor %}</select>
+        <select name="sort" aria-label="Trier par"><option value="name" {{ sort=='name'?'selected' }}>Nom A–Z</option><option value="priority" {{ sort=='priority'?'selected' }}>Priorité</option><option value="interventions" {{ sort=='interventions'?'selected' }}>Interventions</option><option value="id" {{ sort=='id'?'selected' }}>Identifiant</option></select>
+        <button class="secondary" type="submit"><i class="bi bi-funnel"></i>Filtrer</button>
+        {% if query or status %}<a class="reset-link" href="{{ path('admin_categories') }}">Réinitialiser</a>{% endif %}
+    </form>
+    {% if rows %}
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau des catégories">
+        <table class="module-table category-table">
+            <thead><tr><th>ID</th><th>Catégorie</th><th>Priorité</th><th>Spécialités compatibles</th><th>Interventions</th><th>État</th><th>Création</th><th>Actions</th></tr></thead>
+            <tbody>{% for item in rows %}
+                {% set archived = item.archived_at is not null %}
+                {% set inactiveRequirements = item.required_specialties>0 and item.active_specialties==0 %}
+                {% set existingSpecialtyIds = item.specialty_ids ? item.specialty_ids|split(',') : [] %}
+                {% set level = priorities[item.priorite_defaut] ?? {label:'Non définie',tone:'gray'} %}
+                <tr>
+                    <td class="muted-cell">#{{ item.id }}</td>
+                    <td><strong>{{ item.nom }}</strong><small class="table-description">{{ item.description ?: 'Aucune description' }}</small></td>
+                    <td><span class="priority-badge {{ level.tone }}"><i class="bi bi-flag"></i>{{ level.label }}</span></td>
+                    <td><div class="table-badges">
+                        {% if item.specialties %}{% for label in item.specialties|split('|||') %}<span class="skill-badge">{{ label }}</span>{% endfor %}
+                        {% else %}<span class="muted-cell">Accessible à tous les techniciens admissibles</span>{% endif %}
+                        {% if inactiveRequirements %}<span class="status-badge red" title="Toutes les spécialités requises sont inactives"><i class="bi bi-exclamation-triangle"></i> Aucune compétence active</span>{% endif %}
+                    </div></td>
+                    <td><button class="count-pill category-inspect" type="button" data-dialog-open="categorie-details-{{ item.id }}" aria-label="Consulter {{ item.intervention_count }} interventions associées"><i class="bi bi-clipboard-check"></i>{{ item.intervention_count }}</button></td>
+                    <td><span class="status-badge {{ archived?'gray':(item.active?'green':'orange') }}">{{ archived?'Archivée':(item.active?'Active':'Désactivée') }}</span></td>
+                    <td>{{ item.created_at ? item.created_at|date('d/m/Y') : '—' }}</td>
+                    <td><div class="row-actions">
+                        <button class="icon-button" type="button" aria-label="Consulter {{ item.nom }}" data-dialog-open="categorie-details-{{ item.id }}"><i class="bi bi-eye"></i></button>
+                        {% if not archived %}<button class="icon-button" type="button" aria-label="Modifier {{ item.nom }}" data-dialog-open="categorie-editor-{{ item.id }}"><i class="bi bi-pencil"></i></button>{% endif %}
+                        <form method="post" action="{{ path('admin_category_action',{id:item.id,action:archived?'restore':(item.active?'deactivate':'activate')}) }}" data-confirm="{{ archived?'Restaurer cette catégorie ?':(item.active?'Désactiver cette catégorie ?':'Activer cette catégorie ?') }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('categorie.' ~ (archived?'restore':(item.active?'deactivate':'activate')) ~ '.' ~ item.id) }}">
+                            <button class="icon-button" aria-label="{{ archived?'Restaurer':(item.active?'Désactiver':'Activer') }} {{ item.nom }}"><i class="bi bi-{{ archived?'arrow-counterclockwise':(item.active?'pause-circle':'play-circle') }}"></i></button>
+                        </form>
+                        {% if not archived %}<form method="post" action="{{ path('admin_category_action',{id:item.id,action:'archive'}) }}" data-confirm="Archiver cette catégorie ? Les interventions existantes et leurs liens seront conservés.">
+                            <input type="hidden" name="_token" value="{{ csrf_token('categorie.archive.' ~ item.id) }}"><button class="icon-button danger-icon" aria-label="Archiver {{ item.nom }}"><i class="bi bi-archive"></i></button>
+                        </form>{% endif %}
+                    </div></td>
+                </tr>
+                <dialog class="module-dialog" id="categorie-details-{{ item.id }}" aria-labelledby="categorie-details-title-{{ item.id }}">
+                    <div class="module-form">
+                        <div class="dialog-heading"><div><span class="eyebrow">CATÉGORIE #{{ item.id }}</span><h2 id="categorie-details-title-{{ item.id }}">{{ item.nom }}</h2></div><button type="button" class="icon-button" data-dialog-close aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+                        <p>{{ item.description ?: 'Aucune description.' }}</p>
+                        <p><strong>Priorité :</strong> {{ level.label }} · <strong>Statut :</strong> {{ archived?'Archivée':(item.active?'Active':'Désactivée') }}</p>
+                        <div><strong>Spécialités compatibles</strong><div class="table-badges">{% if item.specialties %}{% for label in item.specialties|split('|||') %}<span class="skill-badge">{{ label }}</span>{% endfor %}{% else %}<span class="muted-cell">Aucune spécialité requise</span>{% endif %}</div></div>
+                        <section class="category-history"><h3>Interventions associées · {{ item.intervention_count }}</h3>
+                            {% if item.latest_intervention %}<p><strong>{{ item.latest_intervention }}</strong><small>{{ item.latest_intervention_status|replace({'_':' '}) }}{% if item.latest_intervention_date %} · {{ item.latest_intervention_date|date('d/m/Y à H:i') }}{% endif %}</small></p>
+                            {% else %}<p class="muted-cell">Aucune intervention associée pour le moment.</p>{% endif %}
+                        </section>
+                        <div class="dialog-actions"><button type="button" class="primary" data-dialog-close>Fermer</button></div>
+                    </div>
+                </dialog>
+                {% if not archived %}
+                <dialog class="module-dialog" id="categorie-editor-{{ item.id }}" aria-labelledby="categorie-title-{{ item.id }}" {% if openForm and form.id is same as(item.id) %}data-reopen{% endif %}>
+                    <form method="post" action="{{ path('admin_categories') }}" class="module-form">
+                        <div class="dialog-heading"><div><span class="eyebrow">CATÉGORIE #{{ item.id }}</span><h2 id="categorie-title-{{ item.id }}">Modifier la catégorie</h2></div><button type="button" class="icon-button" data-dialog-close aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+                        <input type="hidden" name="id" value="{{ item.id }}"><input type="hidden" name="_token" value="{{ csrf_token('categorie.edit.' ~ item.id) }}">
+                        <label>Nom <input name="nom" required maxlength="120" value="{{ openForm and form.id is same as(item.id)?form.nom:item.nom }}"></label>
+                        {% if openForm and form.id is same as(item.id) and errors.nom is defined %}<span class="field-error">{{ errors.nom }}</span>{% endif %}
+                        <label>Description <textarea name="description" rows="3" maxlength="5000">{{ openForm and form.id is same as(item.id)?form.description:item.description }}</textarea></label>
+                        {% if openForm and form.id is same as(item.id) and errors.description is defined %}<span class="field-error">{{ errors.description }}</span>{% endif %}
+                        <label>Priorité par défaut <select name="priorite_defaut" required>{% for value,level in priorities %}<option value="{{ value }}" {{ (openForm and form.id is same as(item.id)?form.priorite_defaut:item.priorite_defaut)==value?'selected' }}>{{ level.label }}</option>{% endfor %}</select></label>
+                        {% if openForm and form.id is same as(item.id) and errors.priorite_defaut is defined %}<span class="field-error">{{ errors.priorite_defaut }}</span>{% endif %}
+                        <fieldset><legend>Spécialités compatibles</legend><div class="specialty-options compact-options">
+                            {% for specialty in specialties %}
+                                {% if specialty.archived_at is null %}<label class="specialty-option"><input type="checkbox" name="specialites[]" value="{{ specialty.id }}" {{ specialty.id in (openForm and form.id is same as(item.id)?form.specialites|default(existingSpecialtyIds):existingSpecialtyIds) ? 'checked' }}>
+                                    <span class="specialty-check"><i class="bi bi-check2"></i></span><span><strong>{{ specialty.nom }}</strong><small>{{ specialty.active?'Active':'Désactivée' }}</small></span></label>
+                                {% elseif specialty.id in existingSpecialtyIds %}<label class="specialty-option"><input type="checkbox" checked disabled><input type="hidden" name="specialites[]" value="{{ specialty.id }}">
+                                    <span class="specialty-check"><i class="bi bi-check2"></i></span><span><strong>{{ specialty.nom }}</strong><small>Archivée · restaurer pour modifier</small></span></label>{% endif %}
+                            {% endfor %}
+                        </div></fieldset>
+                        {% if openForm and form.id is same as(item.id) and errors.specialites is defined %}<span class="field-error">{{ errors.specialites }}</span>{% endif %}
+                        {% if openForm and form.id is same as(item.id) and errors._ is defined %}<span class="field-error">{{ errors._ }}</span>{% endif %}
+                        <div class="dialog-actions"><button type="button" class="secondary" data-dialog-close>Annuler</button><button class="primary"><i class="bi bi-check2"></i>Enregistrer</button></div>
+                    </form>
+                </dialog>
+                {% endif %}
+            {% endfor %}</tbody>
+        </table>
+    </div>
+    <nav class="pagination" aria-label="Pagination"><span>Page {{ page }} sur {{ pages }}</span><div class="pagination-links">
+        {% for n in 1..pages %}{% if n==1 or n==pages or (n>=page-2 and n<=page+2) %}
+            <a href="{{ path('admin_categories',{q:query,status:status,sort:sort,page:n}) }}" {% if n==page %}aria-current="page"{% endif %}>{{ n }}</a>
+        {% elseif n==page-3 or n==page+3 %}<span aria-hidden="true">…</span>{% endif %}{% endfor %}
+    </div></nav>
+    {% else %}
+    <div class="module-empty"><span><i class="bi bi-tags"></i></span><h3>Aucune catégorie trouvée</h3><p>Modifiez les filtres ou créez une catégorie pour commencer.</p><button class="secondary" data-dialog-open="categorie-editor-new">Créer une catégorie</button></div>
+    {% endif %}
+</section>
+<dialog class="module-dialog" id="categorie-editor-new" aria-labelledby="categorie-title-new" {% if openForm and form.id is null %}data-reopen{% endif %}>
+    <form method="post" action="{{ path('admin_categories') }}" class="module-form">
+        <div class="dialog-heading"><div><span class="eyebrow">NOUVELLE CATÉGORIE</span><h2 id="categorie-title-new">Créer une catégorie</h2></div><button type="button" class="icon-button" data-dialog-close aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+        <input type="hidden" name="_token" value="{{ csrf_token('categorie.create') }}">
+        <label>Nom <input name="nom" required maxlength="120" value="{{ openForm and form.id is null?form.nom:'' }}"></label>
+        {% if openForm and form.id is null and errors.nom is defined %}<span class="field-error">{{ errors.nom }}</span>{% endif %}
+        <label>Description <textarea name="description" rows="3" maxlength="5000">{{ openForm and form.id is null?form.description:'' }}</textarea></label>
+        {% if openForm and form.id is null and errors.description is defined %}<span class="field-error">{{ errors.description }}</span>{% endif %}
+        <label>Priorité par défaut <select name="priorite_defaut" required>{% for value,level in priorities %}<option value="{{ value }}" {{ (openForm and form.id is null?form.priorite_defaut|default(2):2)==value?'selected' }}>{{ level.label }}</option>{% endfor %}</select></label>
+        {% if openForm and form.id is null and errors.priorite_defaut is defined %}<span class="field-error">{{ errors.priorite_defaut }}</span>{% endif %}
+        {% if specialties %}<fieldset><legend>Spécialités compatibles <small>(facultatif)</small></legend><div class="specialty-options compact-options">
+            {% for specialty in specialties %}{% if specialty.archived_at is null %}<label class="specialty-option"><input type="checkbox" name="specialites[]" value="{{ specialty.id }}" {{ specialty.id in (openForm and form.id is null?form.specialites|default([]):[])?'checked' }}>
+                <span class="specialty-check"><i class="bi bi-check2"></i></span><span><strong>{{ specialty.nom }}</strong><small>{{ specialty.active?'Active':'Désactivée' }}</small></span></label>{% endif %}{% endfor %}
+        </div></fieldset>{% else %}<p class="form-hint"><i class="bi bi-info-circle"></i>Aucune spécialité active. La catégorie restera ouverte à tous les techniciens admissibles.</p>{% endif %}
+        {% if openForm and form.id is null and errors.specialites is defined %}<span class="field-error">{{ errors.specialites }}</span>{% endif %}
+        {% if openForm and form.id is null and errors._ is defined %}<span class="field-error">{{ errors._ }}</span>{% endif %}
+        <div class="dialog-actions"><button type="button" class="secondary" data-dialog-close>Annuler</button><button class="primary"><i class="bi bi-plus-lg"></i>Créer</button></div>
+    </form>
+</dialog>
+<div class="toast-stack" role="status" aria-live="polite">{% for message in app.flashes('success') %}<div class="toast-message"><i class="bi bi-check-circle"></i>{{ message }}</div>{% endfor %}{% for message in app.flashes('error') %}<div class="toast-message error"><i class="bi bi-exclamation-circle"></i>{{ message }}</div>{% endfor %}</div>
+{% endblock %}
