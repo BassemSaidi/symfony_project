@@ -1,0 +1,32 @@
+{% extends 'admin/interventions/layout.html.twig' %}
+{% block module %}
+{% set indicators={total:['Interventions','blue','collection','Toutes périodes'],en_attente:states.en_attente,libre:['Non affectées','purple','person-dash','En attente ou refusées'],urgente:['Urgentes','red','lightning','Priorité maximale'],retard:['En retard','orange','alarm','Début ou fin dépassés'],refusee:states.refusee}|merge(states) %}
+<section><div class="jobs">
+{% for key,c in indicators %}{% if key!='cloturee' %}
+{% set params=key=='total'?{}:(key=='libre'?{affectation:'libre'}:(key in ['urgente','retard']?{(key):1}:{statut:key})) %}
+<a class="metric panel {{ c[1] }}" href="{{ key=='refusee'?path('admin_reassign'):path('admin_interventions',params) }}" {% if loop.index>6 %}data-extra hidden{% endif %}>
+<div class="flex"><i class="bi bi-{{ c[2] }}"></i>{{ {affectee:'Affectées',planifiee:'Planifiées',acceptee:'Acceptées',terminee:'Terminées',refusee:'À réaffecter',annulee:'Annulées'}[key] ?? c[0] }}</div>
+<strong>{{ counts[key] ?? 0 }}</strong><small>{{ c[3] }}</small></a>
+{% endif %}{% endfor %}</div>
+<div class="flex heading"><small>Retard · début prévu dépassé sans démarrage ou fin prévue dépassée en cours, heure de Tunis.</small><button id="expand" aria-expanded="false">Tous les indicateurs</button></div></section>
+<section class="panel workspace-jobs">
+<div class="flex tabs"><a href="{{ path('admin_interventions',filters|merge({statut:''})) }}" class="{{ filters.statut is not defined?'selected' }}">Toutes</a>
+{% for key,s in states %}<a class="{{ (filters.statut ?? '')==key?'selected' }}" href="{{ path(key=='refusee'?'admin_reassign':'admin_interventions',filters|merge({statut:key})) }}">{{ key=='refusee'?'À réaffecter':s[0] }} · {{ counts[key] ?? 0 }}</a>{% endfor %}</div>
+<form method="get" id="job-search" action="{{ path(route) }}">
+<input type="hidden" name="statut" value="{{ filters.statut ?? '' }}">
+<div class="flex toolbar"><input type="search" name="q" aria-label="Recherche" placeholder="Référence, client, technicien, adresse…" maxlength="120" value="{{ filters.q ?? '' }}">
+<select name="sort" aria-label="Tri">{% for k,label in {recent:'Plus récentes',ancien:'Plus anciennes',urgence:'Priorité décroissante',faible:'Priorité croissante',planning:'Date planifiée'} %}<option value="{{ k }}" {{ (filters.sort ?? '')==k?'selected' }}>{{ label }}</option>{% endfor %}</select>
+<select name="size" aria-label="Taille de page">{% for n in [10,25,50,100] %}<option value="{{ n }}" {{ (filters.size ?? 10)==n?'selected' }}>{{ n }} par page</option>{% endfor %}</select>
+<button class="primary">Rechercher</button><a href="{{ path(route) }}">Réinitialiser</a></div>
+<details><summary><i class="bi bi-sliders"></i>Filtres avancés</summary>
+<div class="fields">
+{% for key,items in options|merge({priorite:levels,affectation:{libre:'Non affectée',prise:'Affectée'}}) %}
+<label>{{ {categorie:'Catégorie',departement:'Département',priorite:'Priorité'}[key] ?? key|capitalize }}
+<select name="{{ key }}"><option value="">Tout</option>{% for value,label in items %}<option value="{{ value }}" {{ (filters[key] ?? '')==value?'selected' }}>{{ key=='priorite'?label.label:label }}</option>{% endfor %}</select></label>
+{% endfor %}
+{% for key,label in {creation:'Date de demande',planning:'Date planifiée'} %}<label>{{ label }}<input type="date" name="{{ key }}" value="{{ filters[key] ?? '' }}"></label>{% endfor %}
+{% for key,label in {urgente:'Urgentes',retard:'En retard'} %}<label><input type="checkbox" name="{{ key }}" value="1" {{ filters[key] is defined?'checked' }}> {{ label }}</label>{% endfor %}
+</div></details></form>
+<div class="flex view-buttons">{% for key,icon in {tableau:'list-ul',cartes:'grid',kanban:'kanban'} %}<button data-view="{{ key }}"><i class="bi bi-{{ icon }}"></i>{{ key|capitalize }}</button>{% endfor %}</div>
+<div id="job-results" aria-live="polite">{% include 'admin/interventions/_results.html.twig' %}</div></section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% macro input(key,label,values,errors,max,required=false,min=1) %}
+<label>{{ label }}{{ required?' *' }}
+<input name="{{ key }}" value="{{ values[key] ?? '' }}" maxlength="{{ max }}" minlength="{{ min }}" {{ required?'required' }}
+{% if key=='telephone' %}type="tel" placeholder="+216 12 345 678" pattern="(?:(?:[+]|00)216[ .\-]?)?(?:[0-9][ .\-]?){7}[0-9]"{% elseif key=='code_postal' %}inputmode="numeric" pattern="[0-9]{4}" placeholder="1000"{% endif %}
+{% if errors[key] is defined %}aria-invalid="true"{% endif %}>
+{% if errors[key] is defined %}<span class="error">{{ errors[key] }}</span>{% endif %}
+</label>
+{% endmacro %}

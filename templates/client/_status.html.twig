@@ -1,0 +1,2 @@
+{% set labels={en_attente:'En attente',planifiee:'Planifiée',en_cours:'En cours',terminee:'Terminée',cloturee:'Clôturée',annulee:'Annulée',affectee:'Affectée',acceptee:'Acceptée',refusee:'Refusée'} %}
+<span class="badge {{ row.statut=='cloturee'?'green':(states[row.statut][1] ?? 'blue') }}">{{ labels[row.statut] ?? row.statut|replace({'_':' '})|capitalize }}</span>

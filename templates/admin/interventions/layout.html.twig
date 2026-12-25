@@ -1,0 +1,11 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% block scripts %}<link rel="stylesheet" href="{{ asset('css/interventions.css') }}"><script defer src="{{ asset('js/interventions.js') }}"></script>{% endblock %}
+{% block sidebar %}{% include 'dashboard/_sidebar.html.twig' %}{% endblock %}
+{% block navbar %}{% include 'dashboard/_navbar.html.twig' with {filters:{}} %}
+{% for kind in ['work_ok','work_error'] %}{% for message in app.flashes(kind) %}<div class="toast {{ kind }}" role="alert">{{ message }}</div>{% endfor %}{% endfor %}
+{% endblock %}
+{% block content %}
+<div class="flex heading"><div><div class="flex crumbs"><a href="{{ path('space_admin') }}">Administration</a> / <a href="{{ path('admin_interventions') }}">Interventions</a>{% if row is defined %} / <a href="{{ path('admin_intervention',{id:row.id}) }}">INT-{{ row.id }}</a>{% endif %}</div>
+<h1>{% block heading %}{{ title }}{% endblock %}</h1></div><a class="primary" href="{{ path('admin_planning') }}"><i class="bi bi-calendar3"></i>Planning</a></div>
+{% block module %}{% endblock %}
+{% endblock %}

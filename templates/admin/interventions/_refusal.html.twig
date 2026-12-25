@@ -1,0 +1,4 @@
+{% if row.statut=='refusee' %}
+<p>Ancien technicien · {{ row.refused.matricule ?? row.matricule ?? 'Inconnu' }}</p>
+<p>{{ row.refused.note ?? 'Motif non enregistré' }} {{ row.refused is defined ? row.refused.created_at|date('d/m/Y H:i') }}</p>
+<small>Réaffectations · {{ row.replacements }}</small>{% endif %}

@@ -58,7 +58,7 @@
     }
     function statusLabel(event) {
         const labels = {
-            en_attente: 'En attente', planifiee: 'Planifiée', affectee: 'Affectée',
+            en_attente: 'En attente', planifiee: 'Planifiée', acceptee:'Acceptée', affectee: 'Affectée',
             en_cours: 'En cours', terminee: 'Terminée', cloturee: 'Clôturée',
             annulee: 'Annulée', refusee: 'Refusée', active: 'Active', annulee_absence: 'Annulée'
         };
@@ -70,7 +70,7 @@
     function eventDayEnd(event) {
         if (!event.end) return getTunisDay(event.start);
         const end = new Date(event.end);
-        const sameMinute = end.getHours() === 0 && end.getMinutes() === 0 && end.getSeconds() === 0;
+        const sameMinute = getTunisTime(end)==='00:00' && end.getSeconds()===0;
         const endKey = getTunisDay(event.end);
         return sameMinute && endKey > getTunisDay(event.start) ? dayKey(addDays(parseDay(endKey), -1)) : endKey;
     }
@@ -78,7 +78,7 @@
         return document.createTextNode(String(value ?? ''));
     }
     function absenceUrl(key) {
-        const url = new URL(root.dataset.absenceUrl || '/admin/disponibilites', location.href);
+        const url = new URL(root.dataset.absenceUrl || '/admin/disponibilites', document.baseURI);
         url.searchParams.set('date', key);
         const technician = one('[data-calendar-filter="technicien"]').value;
         if (technician) url.searchParams.set('technicien', technician);
@@ -91,11 +91,15 @@
         one('[data-event-kind]', dialog).textContent = event.extendedProps.kind === 'intervention' ? 'Intervention' : 'Indisponibilité';
         one('[data-event-technician]', dialog).textContent = event.extendedProps.technician || '—';
         one('[data-event-status]', dialog).textContent = event.extendedProps.category
-            ? `${event.extendedProps.category} · ${statusLabel(event)}`
+            ? `${event.extendedProps.category} · ${event.extendedProps.priority} · ${statusLabel(event)}`
             : statusLabel(event);
         one('[data-event-start]', dialog).textContent = event.start ? longFormatter.format(new Date(event.start)) : 'Non renseigné';
         one('[data-event-end]', dialog).textContent = event.end ? longFormatter.format(new Date(event.end)) : 'Fin non planifiée';
+        const details = one('[data-work-details]',dialog);
+        details.hidden = !event.extendedProps.detailUrl;
+        if (!details.hidden) details.href=event.extendedProps.detailUrl;
         const edit = one('[data-event-edit]', dialog);
+        edit.textContent=details.hidden?'Modifier l’indisponibilité':'Modifier le créneau';
         if (event.extendedProps.editUrl) {
             edit.href = event.extendedProps.editUrl;
             edit.hidden = false;
@@ -116,6 +120,19 @@
             time.className = 'calendar-event-time';
             time.textContent = eventTime(event);
             button.append(time);
+        }
+        if (event.extendedProps.kind==='intervention' && event.extendedProps.editUrl && event.end) {
+            button.draggable=true;
+            button.addEventListener('dragstart', e => e.dataTransfer.setData('application/x-intervenio',event.id));
+            const handle=document.createElement('span');
+            handle.textContent='↔';
+            handle.draggable=true;
+            handle.title='Faire glisser pour modifier le jour de fin';
+            handle.addEventListener('dragstart',e=>{
+                e.stopPropagation();
+                e.dataTransfer.setData('application/x-resize',event.id);
+            });
+            button.append(handle);
         }
         button.append(safeText(event.title));
         button.addEventListener('click', () => showEvent(event));
@@ -201,7 +218,26 @@
             add.href = absenceUrl(key);
             add.setAttribute('aria-label', `Déclarer une indisponibilité le ${key}`);
             add.innerHTML = '<i class="bi bi-plus"></i>';
-            head.append(number, add);
+            const schedule=document.createElement('button');
+            schedule.type='button';
+            schedule.title='Planifier une intervention le '+key;
+            schedule.innerHTML='<i class="bi bi-calendar-plus"></i>';
+            schedule.onclick=()=>plan(key);
+            cell.ondragover=e=>e.preventDefault();
+            cell.ondrop=e=>{
+                e.preventDefault();
+                const resize=e.dataTransfer.getData('application/x-resize');
+                const id=resize || e.dataTransfer.getData('application/x-intervenio');
+                const item=events.find(event=>event.id===id);
+                if (!item?.extendedProps.editUrl || item.extendedProps.kind!=='intervention' || !item.end) return;
+                const url=new URL(item.extendedProps.editUrl,document.baseURI);
+                const days=(parseDay(key)-parseDay(resize?eventDayEnd(item):getTunisDay(item.start)))/86400000;
+                const shift=(value,n)=>dayKey(addDays(parseDay(getTunisDay(value)),n))+'T'+getTunisTime(value);
+                url.searchParams.set('start',shift(item.start,resize?0:days));
+                url.searchParams.set('end',shift(item.end,days));
+                if (confirm('Vérifier cette proposition de créneau ? La réservation actuelle reste en place jusqu’à la confirmation finale.')) location.assign(url);
+            };
+            head.append(number, schedule, add);
             cell.append(head);
             const dayEvents = eventsForDay(key);
             const visible = dayEvents.slice(0, activeView === 'month' ? 3 : 12);
@@ -222,7 +258,7 @@
         errorBox.hidden = true;
         loading.setAttribute('aria-busy', 'true');
         const range = period();
-        const url = new URL(root.dataset.eventsUrl, location.href);
+        const url = new URL(root.dataset.eventsUrl, document.baseURI);
         url.searchParams.set('start', dayKey(range.start));
         url.searchParams.set('end', dayKey(range.end));
         all('[data-calendar-filter]').forEach(control => {
@@ -246,6 +282,22 @@
             if (thisRequest === requestId) loading.removeAttribute('aria-busy');
         }
     }
+    function plan(key) {
+        const select=one('[data-plan-request]');
+        if (!select.value) {
+            select.focus();
+            select.setCustomValidity('Choisissez d’abord une demande à planifier.');
+            select.reportValidity();
+            select.onchange=()=>select.setCustomValidity('');
+            return;
+        }
+        const url=new URL(select.value,document.baseURI);
+        url.searchParams.set('start',key+'T09:00');
+        url.searchParams.set('end',key+'T10:00');
+        location.assign(url);
+    }
+    one('[data-plan-open]').onclick=()=>plan(dayKey(selectedDay));
+    window.addEventListener('pageshow',event=>{ if(event.persisted) loadEvents(); });
     function move(amount) {
         if (activeView === 'month') selectedDay = new Date(Date.UTC(selectedDay.getUTCFullYear(), selectedDay.getUTCMonth() + amount, 1, 12));
         else selectedDay = addDays(selectedDay, amount * (activeView === 'day' ? 1 : 7));

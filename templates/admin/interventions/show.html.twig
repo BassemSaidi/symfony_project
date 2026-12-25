@@ -1,0 +1,50 @@
+{% extends 'admin/interventions/layout.html.twig' %}
+{% block heading %}{{ row.titre }}{% endblock %}
+{% block module %}
+{% set last=events|first %}
+{% set appointment=events|filter(e=>e.action in ['affecter','reaffecter'])|first %}
+{% set schedule=events|filter(e=>e.details.after is defined)|first %}
+<div class="columns">
+<div class="stack">
+<section class="panel">
+<div class="flex heading"><h2>INT-{{ row.id }} · {{ row.categorie }}</h2>{% include 'admin/interventions/_status.html.twig' %}</div>
+<p>Demande du {{ row.date_demande|date('d/m/Y H:i') }}{% if last %} · Mise à jour {{ last.created_at|date('d/m/Y H:i') }}{% endif %}</p>
+<p class="prose">{{ row.description }}</p>
+<div class="flex"><span class="badge {{ levels[row.priorite].tone ?? 'gray' }}">{{ levels[row.priorite].label ?? 'Non définie' }}</span>{% if row.late %}<span class="badge red">En retard</span>{% endif %}</div>
+{% include 'admin/interventions/_refusal.html.twig' %}
+</section>
+<section class="panel"><h2>Client et lieu d’intervention</h2><div class="flex person"><span class="avatar">{{ row.client|first|upper }}</span><div><strong>{{ row.client ?: 'Nom non renseigné' }}</strong><p>{{ row.departement }}</p></div></div>
+<p>{{ row.email }} · {{ row.details.telephone ?? row.telephone ?? 'Téléphone non renseigné' }}</p>
+{% if row.details %}{% include 'client/_address.html.twig' with {place:row.details} %}{% else %}<p>{{ row.adresse_intervention }}</p>{% endif %}
+<h3>Pièces jointes</h3><div class="flex gallery">
+{% for photo in row.details.files ?? [] %}<div><a data-preview href="{{ path('admin_intervention_photo',{id:row.id,slot:loop.index0}) }}"><img alt="Photo {{ loop.index }}" src="{{ path('admin_intervention_photo',{id:row.id,slot:loop.index0}) }}"></a>
+<a href="{{ path('admin_intervention_photo',{id:row.id,slot:loop.index0,download:1}) }}"><i class="bi bi-download"></i> Photo {{ loop.index }} · WebP</a></div>
+{% else %}<p>Aucune photo jointe.</p>{% endfor %}</div></section>
+{% include 'admin/interventions/_history.html.twig' %}
+</div>
+<div class="stack">
+<section class="panel"><h2>Technicien</h2>
+{% if row.technicien_id and row.statut!='refusee' %}
+<div class="person flex"><span class="avatar">{{ row.technician|first|upper }}</span><div><strong>{{ row.technician ?: row.matricule }}</strong><p>{{ row.matricule }}</p></div></div>
+<p>{{ row.skills|join(', ') ?: 'Spécialité non renseignée' }}</p><p>{{ row.tech_email }} {{ row.tech_phone }}</p>
+<p>{{ row.disponible and row.actif and not row.archived_at?'Disponible sur déclaration':'Indisponible' }}</p>
+{% if appointment %}<p>Affectation du {{ appointment.created_at|date('d/m/Y H:i') }}</p>{% endif %}
+<p>{{ row.statut in ['acceptee','en_cours','terminee','cloturee'] ? 'Affectation acceptée' : (schedule.details.assignment ?? 'Réponse non renseignée') }}</p>
+{% else %}<p>Non affectée</p>{% endif %}
+<h3>Planification · Tunis</h3>
+{% if row.date_planifiee %}<p>{{ row.date_planifiee|date('d/m/Y H:i') }} → {{ row.date_fin_planifiee ? row.date_fin_planifiee|date('d/m/Y H:i'):'Fin non précisée' }}</p>
+{% if row.date_fin_planifiee %}<p>{{ ((row.date_fin_planifiee|date('U')-row.date_planifiee|date('U'))/60)|round }} min</p>{% endif %}
+{% else %}<p>Aucun créneau réservé.</p>{% endif %}
+<p>{{ schedule.details.note ?? '' }}</p>
+{% if row.slot %}<a class="primary" href="{{ path('admin_candidates',{id:row.id}) }}"><i class="bi bi-calendar-plus"></i>{{ actions[row.slot] }}</a>{% endif %}</section>
+{% if row.editable %}
+{% for action in ['priorite','annuler'] %}<form id="{{ action=='priorite'?'priority':'cancel' }}" class="panel mutation" method="post" action="{{ path('admin_intervention_change',{id:row.id,action:action}) }}">
+{% include 'admin/interventions/_token.html.twig' %}
+<h2>{{ actions[action] }}</h2>
+{% if action=='priorite' %}<label>Priorité<select name="priority" required>{% for k,item in levels %}<option value="{{ k }}" {{ row.priorite==k?'selected' }}>{{ item.label }}</option>{% endfor %}</select></label>
+{% else %}<p>Cette action libère le créneau et conserve l’historique.</p>{% endif %}
+<label>Motif {{ action=='annuler'?'obligatoire':'facultatif' }}<textarea name="note" maxlength="500" {{ action=='annuler'?'required minlength=5' }}></textarea></label>
+<button class="{{ action=='annuler'?'danger':'primary' }}">{{ actions[action] }}</button></form>{% endfor %}{% endif %}
+</div></div>
+<dialog id="photo"><button>Fermer</button><img alt="Photo de la demande"></dialog>
+{% endblock %}

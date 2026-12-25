@@ -1,0 +1,49 @@
+{% extends 'dashboard/layout.html.twig' %}
+{% set name = (app.user.prenom ~ ' ' ~ app.user.nom)|trim ?: app.user.userIdentifier %}
+{% set route = app.request.attributes.get('_route') %}
+{% set state = filters.status ?? 'all' %}
+{% block scripts %}
+<link rel="stylesheet" href="{{ asset('css/client.css') }}">
+<script defer src="{{ asset('js/client.js') }}"></script>
+<noscript><style>
+aside {position:static;width:100%;transform:none}
+aside nav {max-height:42vh}
+header [data-toggle],header #theme,header #reload,.brand button {display:none}
+</style></noscript>
+{% endblock %}
+{% block sidebar %}
+{% set menu = {
+'Général':[['grid-1x2','Tableau de bord','space_client']],
+'Mes interventions':[['plus-circle','Nouvelle demande','client_new'],['clipboard','Mes demandes','client_requests'],['tools','Interventions en cours','client_requests','en_cours'],['clock-history','Historique','client_requests','terminee']],
+'Communication':[['bell','Notifications','space_client','notifications']],
+'Mon compte':[['person-circle','Mon profil','client_profile'],['gear','Paramètres'],['shield-lock','Sécurité']]
+} %}
+<aside id="sidebar">
+<div class="brand"><img src="{{ asset('images/logo.png') }}" alt="Intervenio"><button data-toggle aria-label="Fermer"><i class="bi bi-x-lg"></i></button></div>
+<nav>
+{% for group,entries in menu %}
+<details open><summary>{{ group }}<i class="bi bi-chevron-down"></i></summary>
+{% for entry in entries %}
+{% set option = entry[3] ?? '' %}
+{% if entry[2] is defined %}
+{% set current = entry[2]==route and (entry[2]=='client_requests' ? option==(state in ['en_cours','terminee'] ? state : '') : not option) %}
+<a aria-label="{{ entry[1] }}" title="{{ entry[1] }}" href="{{ option=='notifications' ? path('space_client')~'#notifications' : path(entry[2],option ? {status:option} : {}) }}" {% if current %}aria-current="page"{% endif %}><i class="bi bi-{{ entry[0] }}"></i>{{ entry[1] }}</a>
+{% else %}<div><i class="bi bi-{{ entry[0] }}"></i>{{ entry[1] }}<small>À venir</small></div>{% endif %}
+{% endfor %}</details>
+{% endfor %}</nav>
+<footer><a href="{{ path('app_home') }}"><i class="bi bi-arrow-left"></i>Retour au site</a>{% include 'dashboard/_logout.html.twig' %}</footer>
+</aside><button id="shade" data-toggle aria-label="Fermer le menu"></button>
+{% endblock %}
+{% block navbar %}
+<header class="flex">
+<button data-toggle title="Menu" aria-label="Menu" aria-controls="sidebar"><i class="bi bi-layout-sidebar"></i></button>
+<div class="crumb">Espace client　/　<strong>{{ title }}</strong></div>
+<form class="search" action="{{ path('client_requests') }}"><i class="bi bi-search"></i><input type="search" name="q" maxlength="100" value="{{ filters.q ?? '' }}" aria-label="Rechercher dans mes demandes" placeholder="Rechercher une demande…"></form>
+<button id="reload" title="Actualiser"><i class="bi bi-arrow-clockwise"></i></button>
+<button id="theme" title="Changer de thème"><i class="bi bi-moon"></i></button>
+<a class="bell" href="{{ path('space_client') }}#notifications" aria-label="{{ unread }} notifications non lues"><i class="bi bi-bell"></i><sup>{{ unread }}</sup></a>
+<details class="profile"><summary><span class="avatar">{{ name|first|upper }}{{ app.user.prenom ? app.user.nom|first|upper }}</span><span>{{ name }}<small>Client</small></span><i class="bi bi-chevron-down"></i></summary>
+<div class="panel"><a class="item" href="{{ path('client_profile') }}">Mon profil</a><div class="item">Paramètres <small>À venir</small></div><a class="item" href="{{ path('app_home') }}">Retour au site</a>{% include 'dashboard/_logout.html.twig' %}</div></details>
+</header>
+{% for message in app.flashes('client') %}<div class="toast" role="status">{{ message }}</div>{% endfor %}
+{% endblock %}

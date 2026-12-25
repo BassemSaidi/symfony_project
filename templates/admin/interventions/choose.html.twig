@@ -1,0 +1,38 @@
+{% extends 'admin/interventions/layout.html.twig' %}
+{% set action=row.slot %}
+{% block heading %}{{ actions[action] }} · INT-{{ row.id }}{% endblock %}
+{% block module %}
+<form id="assignment" class="panel" method="post" action="{{ path('admin_intervention_change',{id:row.id,action:action}) }}" data-id="{{ row.id }}" data-check="{{ path('admin_slot_check') }}" data-token="{{ csrf_token('slot.'~row.id) }}" data-step="{{ resume ? 2 : 1 }}">
+{% include 'admin/interventions/_token.html.twig' %}
+<div class="steps">{% for name in ['Demande','Technicien','Créneau','Confirmation'] %}<span>{{ loop.index }} · {{ name }}</span>{% endfor %}</div>
+<section data-step-panel><h2>{{ row.titre }}</h2><p>{{ row.client }} · {{ row.categorie }} · {{ levels[row.priorite].label ?? '—' }}</p>
+<p class="prose">{{ row.description }}</p><p>{{ row.adresse_intervention }}</p>
+{% if action=='reaffecter' %}{% include 'admin/interventions/_refusal.html.twig' %}{% include 'admin/interventions/_history.html.twig' %}{% endif %}</section>
+<section data-step-panel><h2>Choisir un technicien</h2>
+<p>Classement des profils admissibles par nombre de spécialités correspondantes, charge croissante, prochaine disponibilité puis identifiant. La charge exclut cette demande.</p>
+{% if action=='reaffecter' %}<p>Le dernier technicien ayant refusé est exclu.</p>{% endif %}
+<div class="flex toolbar"><label>Début indicatif<input type="datetime-local" id="probe-start" value="{{ input.start }}"></label><label>Fin indicative<input type="datetime-local" id="probe-end" value="{{ input.end }}"></label><button type="button" id="probe" class="secondary">Actualiser les propositions</button></div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<div class="fields"><label>Nom ou matricule<input id="find-tech" type="search"></label><label>Spécialité<select id="skill"><option value="">Toutes</option></select></label>
+<label>Disponibilité<select id="free"><option value="">Toutes</option><option value="1">Disponibles</option><option value="0">Indisponibles</option></select></label>
+<label>Charge maximale<input type="number" min="0" id="load"></label></div>
+<div class="persons">
+{% for p in people %}<label class="panel candidate" data-skills="{{ p.specialties|json_encode|e('html_attr') }}" data-load="{{ p.load }}">
+<input type="radio" name="technician" value="{{ p.id }}" {{ p.reason?'disabled' }} data-label="{{ p.name }} · {{ p.matricule }}" required>
+<span class="flex"><span class="avatar">{{ p.name|first|upper }}</span><strong>{{ p.name ?: p.matricule }}</strong></span>
+<small>{{ p.matricule }} · {{ p.specialties|join(', ') ?: 'Pas de spécialité active' }}</small>
+<span>{{ p.matches }} correspondance(s) · {{ p.running }} en cours · {{ p.planned }} prévues</span>
+<span class="badge {{ p.reason?'red':'green' }}">{{ p.reason ?: 'Disponible' }}</span>
+{% if p.next %}<small>Disponible dès le {{ p.next|date('d/m/Y H:i', 'Africa/Tunis') }}</small>
+{% if p.reason %}<button type="button" class="secondary" data-suggest="{{ p.id }}">Voir les alternatives</button>{% endif %}{% endif %}
+{% if not p.reason %}<strong>{{ loop.first?'Recommandé · ' }}Sélectionner</strong>{% endif %}
+</label>{% endfor %}</div><div id="suggestions" class="flex" role="status"></div><p id="none" {{ people?'hidden' }}>Aucun technicien correspondant. Essayez un autre créneau ou vérifiez les profils.</p></section>
+<section data-step-panel><h2>Planifier · Africa/Tunis</h2><p class="selection"></p>
+<div class="fields"><label>Début prévu<input type="datetime-local" name="start" required value="{{ input.start }}"></label><label>Fin prévue<input type="datetime-local" name="end" required value="{{ input.end }}"></label></div>
+<p id="duration"></p><div id="availability" role="status"></div><div class="flex" id="alternatives"></div>
+<label>Observations administratives<textarea name="note" maxlength="500"></textarea></label></section>
+<section data-step-panel><h2>Vérification</h2><h3>{{ row.titre }} · {{ row.client }}</h3><p class="selection"></p><p id="summary" class="prose"></p>
+<label><input type="checkbox" name="confirm" value="yes" required> Je confirme le technicien et le créneau de cette intervention.</label></section>
+<div class="flex controls"><a href="{{ path('admin_intervention',{id:row.id}) }}">Annuler</a><button type="button" class="secondary" id="back">Précédent</button>
+<button type="button" class="primary" id="next">Suivant</button><button id="save" class="primary">Confirmer</button></div></form>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'client/layout.html.twig' %}
+{% set title='Tableau de bord' %}
+{% block content %}
+<section class="greeting">
+<time>{{ today|capitalize }}</time>
+<h1>Bonjour{{ app.user.prenom ? ', '~app.user.prenom }} 👋</h1>
+<p>Bienvenue dans votre espace Intervenio.<br>Créez et suivez vos demandes d’intervention en toute simplicité.</p>
+<div class="flex"><a class="primary" href="{{ path('client_new') }}"><i class="bi bi-plus-circle"></i>Nouvelle demande</a><a class="secondary" href="{{ path('client_requests') }}">Consulter mes demandes</a></div>
+</section>
+<section><div class="flex heading"><h2>Mes interventions</h2></div>
+<div class="cards">
+{% for key,card in {all:['Mes demandes','blue','collection','Toutes périodes']}|merge(states) %}
+{% if key in ['all','en_attente','planifiee','en_cours','terminee'] %}
+<a class="panel metric {{ card[1] }}" href="{{ path('client_requests',{status:key}) }}"><div class="flex"><i class="bi bi-{{ card[2] }}"></i>{{ card[0] }}</div><strong>{{ counts[key] ?? 0 }}</strong><small>{{ card[3] }}</small></a>
+{% endif %}{% endfor %}</div></section>
+{% if upcoming %}<a class="panel flex upcoming" href="{{ path('client_request',{id:upcoming.id}) }}"><i class="bi bi-calendar-event"></i><div><strong>Prochaine intervention · {{ upcoming.date_planifiee|date('d/m/Y à H:i') }}</strong><p>{{ upcoming.titre }}</p></div></a>{% endif %}
+<section class="panel"><div class="flex heading"><h2>Dernières demandes</h2><a href="{{ path('client_requests') }}">Voir toutes mes demandes <i class="bi bi-arrow-right"></i></a></div>
+{% include 'client/_rows.html.twig' %}</section>
+<section class="panel" id="notifications"><h2>Mes notifications</h2>
+{% for n in notices %}<article class="notice"><strong>{{ n.lu ? '' : '● ' }}{{ n.titre }}</strong><p>{{ n.message }}</p><small>{{ n.created_at|date('d/m/Y H:i') }}</small></article>{% else %}<p>Aucune notification pour le moment.</p>{% endfor %}</section>
+{% endblock %}

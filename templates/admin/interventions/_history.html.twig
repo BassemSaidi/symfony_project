@@ -1,0 +1,12 @@
+<section class="panel" id="history"><h2>Historique</h2><ol class="timeline">
+{% for event in events %}
+<li><time>{{ event.created_at|date('d/m/Y H:i') }}</time>
+<strong>{{ {affecter:'Affectation et planification',planifier:'Planification',replanifier:'Replanification',reaffecter:'Réaffectation',annuler:'Annulation',priorite:'Priorité modifiée',refus:'Refus',acceptation:'Acceptation'}[event.action] ?? event.action }}</strong>
+<p>{{ event.actor }} #{{ event.actor_id }} · {{ states[event.old_status][0] ?? event.old_status }} → {{ states[event.new_status][0] ?? event.new_status }}</p>
+{% if event.previous_name or event.tech_name %}<p>{{ event.previous_name ?: 'Non affectée' }} → {{ event.tech_name ?: 'Non affectée' }}</p>{% endif %}
+{% if event.details.priority is defined %}<p>{{ levels[event.details.priority[0]].label ?? '—' }} → {{ levels[event.details.priority[1]].label }}</p>{% endif %}
+{% for key,label in {before:'Ancien créneau',after:'Créneau'} %}{% if event.details[key][0] ?? false %}<p>{{ label }} · {{ event.details[key]|join(' → ') }}</p>{% endif %}{% endfor %}
+<p>{{ event.details.note ?? '' }}</p></li>
+{% endfor %}
+<li><time>{{ row.date_demande|date('d/m/Y H:i') }}</time><strong>Création de la demande</strong></li>
+</ol></section>

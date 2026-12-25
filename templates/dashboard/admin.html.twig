@@ -1,6 +1,6 @@
 {% extends 'dashboard/layout.html.twig' %}
 {% set title = 'Tableau de bord' %}
-{% set statusLabels = {en_attente:'En attente',en_cours:'En cours',terminee:'Terminée',cloturee:'Clôturée',annulee:'Annulée',planifiee:'Planifiée',affectee:'Affectée'} %}
+{% set statusLabels = {en_attente:'En attente',en_cours:'En cours',terminee:'Terminée',cloturee:'Clôturée',annulee:'Annulée',planifiee:'Planifiée',affectee:'Affectée',acceptee:'Acceptée',refusee:'Refusée'} %}
 {% set name = (app.user.prenom ~ ' ' ~ app.user.nom)|trim ?: 'Administrateur' %}
 {% block scripts %}
 <script defer src="{{ asset('vendor/chart.umd.min.js') }}"></script>
@@ -26,7 +26,7 @@
 {% include 'dashboard/_table.html.twig' %}
 <div class="thirds">
 <section class="panel"><h2>Actions rapides</h2>
-{% for action in [['person-plus','Inviter un client',path('invitations',{role:'client'})],['person-gear','Inviter un technicien',path('invitations',{role:'technicien'})],['envelope','Gérer les invitations',path('invitations')],['clipboard','Consulter les interventions','#interventions'],['people','Consulter les utilisateurs',path('admin_users')],['boxes','Consulter le stock',null]] %}
+{% for action in [['person-plus','Inviter un client',path('invitations',{role:'client'})],['person-gear','Inviter un technicien',path('invitations',{role:'technicien'})],['envelope','Gérer les invitations',path('invitations')],['clipboard','Consulter les interventions',path('admin_interventions')],['people','Consulter les utilisateurs',path('admin_users')],['boxes','Consulter le stock',null]] %}
 {% if action[2] %}<a class="item" href="{{ action[2] }}"><i class="bi bi-{{ action[0] }}"></i>{{ action[1] }}<i class="bi bi-arrow-up-right"></i></a>
 {% else %}<div class="item muted"><i class="bi bi-{{ action[0] }}"></i>{{ action[1] }}<small>À venir</small></div>{% endif %}
 {% endfor %}</section>

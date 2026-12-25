@@ -1,0 +1,3 @@
+<p>{{ place.adresse }}, {{ place.code_postal }} {{ place.ville }}, {{ place.region }}</p>
+{% if place.complement %}<p>{{ place.complement }}</p>{% endif %}
+{% if place.acces %}<p>Accès · {{ place.acces }}</p>{% endif %}

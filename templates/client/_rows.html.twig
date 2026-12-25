@@ -1,0 +1,16 @@
+{% if rows %}
+<div class="scroll"><table class="requests"><thead><tr>
+{% for header in ['Référence','Demande','Catégorie','Création','Priorité','Statut','Planification','Action'] %}<th>{{ header }}</th>{% endfor %}
+</tr></thead><tbody>
+{% for row in rows %}<tr>
+<td>INT-{{ row.id }}</td><td><strong>{{ row.titre }}</strong></td><td>{{ row.categorie }}</td><td>Créée le {{ row.date_demande|date('d/m/Y') }}</td>
+<td><span class="badge {{ levels[row.priorite].tone ?? 'blue' }}">{{ levels[row.priorite].label ?? 'Non définie' }}</span></td>
+<td>{% include 'client/_status.html.twig' %}</td>
+<td>{{ row.date_planifiee ? 'Prévue le '~row.date_planifiee|date('d/m/Y H:i') : 'Non planifiée' }}</td>
+<td><a href="{{ path('client_request',{id:row.id}) }}" aria-label="Voir la demande INT-{{ row.id }}">Voir <i class="bi bi-arrow-up-right"></i></a></td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><i class="bi bi-inbox"></i>
+{% if filters is defined and (filters.q!='' or filters.priority or filters.category or filters.from or filters.to or filters.status!='all') %}
+<strong>{{ {en_cours:'Aucune intervention en cours.',terminee:'Aucune intervention terminée.'}[filters.status] ?? 'Aucun résultat pour ces critères.' }}</strong><a href="{{ path('client_requests') }}">Toutes mes demandes</a>
+{% else %}<strong>Vous n'avez pas encore créé de demande d'intervention.</strong><a class="primary" href="{{ path('client_new') }}">Créer ma première demande</a>{% endif %}
+</div>{% endif %}

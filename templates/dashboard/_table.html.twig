@@ -11,7 +11,7 @@
 {% if listing.rows %}
 <div class="scroll"><table><thead><tr>{% for label in ['Référence','Titre','Client','Catégorie','Technicien','Priorité','Demande','Statut'] %}<th>{{ label }}</th>{% endfor %}</tr></thead>
 <tbody>{% for row in listing.rows %}<tr>
-<td>INT-{{ row.id }}</td><td>{{ row.titre }}</td><td>{{ row.client ?: 'Non disponible' }}</td><td>{{ row.categorie }}</td><td>{{ row.technicien ?: 'Non affecté' }}</td><td>P{{ row.priorite }}</td><td>{{ row.date_demande|date('d/m/Y') }}</td>
+<td><a href="{{ path('admin_intervention',{id:row.id}) }}">INT-{{ row.id }}</a></td><td>{{ row.titre }}</td><td>{{ row.client ?: 'Non disponible' }}</td><td>{{ row.categorie }}</td><td>{{ row.technicien ?: 'Non affecté' }}</td><td>P{{ row.priorite }}</td><td>{{ row.date_demande|date('d/m/Y') }}</td>
 <td><span class="badge {{ {en_attente:'orange',en_cours:'blue',terminee:'green',cloturee:'green',annulee:'red'}[row.statut] ?? 'purple' }}">{{ statusLabels[row.statut] ?? row.statut|replace({'_':' '})|capitalize }}</span></td>
 </tr>{% endfor %}</tbody></table></div>
 <div class="flex pages">

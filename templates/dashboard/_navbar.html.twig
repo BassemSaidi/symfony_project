@@ -1,9 +1,9 @@
 <header class="flex">
 <button data-toggle aria-controls="sidebar" aria-label="Menu"><i class="bi bi-layout-sidebar"></i></button>
 <div class="crumb">Administration　/　<strong>{{ title }}</strong></div>
-<form class="search" action="{{ path('space_admin') }}#interventions">
+<form class="search" action="{{ path('admin_interventions') }}">
 <i class="bi bi-search"></i><input name="q" type="search" maxlength="80" placeholder="Rechercher une intervention…" aria-label="Rechercher une intervention" value="{{ filters.q|default('') }}">
-<input type="hidden" name="period" value="{{ filters.period|default('30j') }}">
+
 </form>
 <button id="reload" title="Actualiser"><i class="bi bi-arrow-clockwise"></i></button>
 <button id="theme" title="Changer de thème"><i class="bi bi-moon"></i></button>

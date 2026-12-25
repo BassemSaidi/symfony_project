@@ -33,6 +33,10 @@ final class AdminPlanningController extends AbstractController
         return $this->render('admin/planning/index.html.twig', [
             'title' => 'Planning',
             'technicians' => $technicians,
+            'categories'=>$db->fetchAllKeyValue('SELECT id,nom FROM categorie_intervention ORDER BY nom'),
+            'levels'=>\App\Service\PriorityLevels::LEVELS,
+            'states'=>\App\Service\InterventionWorkflow::STATES,
+            'pending'=>$db->fetchAllKeyValue("SELECT id,titre FROM intervention WHERE statut IN ('en_attente','affectee','refusee') AND date_debut IS NULL AND date_fin IS NULL ORDER BY priorite DESC,date_demande LIMIT 100"),
             'specialties' => $specialites->options(),
             'filters' => [
                 'technicien' => $request->query->getString('technicien'),
@@ -62,6 +66,17 @@ final class AdminPlanningController extends AbstractController
             || !in_array($availability, ['', 'available', 'unavailable'], true)) {
             return new JsonResponse(['error' => 'Filtre de calendrier invalide.'], 400, ['Cache-Control' => 'no-store']);
         }
+        $params=[$end->format('Y-m-d H:i:s'),$start->format('Y-m-d H:i:s'),$start->format('Y-m-d H:i:s')];
+        $workFilters=[];
+        foreach (['statut'=>'statut','priorite'=>'priorite','categorie'=>'categorie_id'] as $key=>$column) {
+            $value=$request->query->getString($key);
+            if ($value==='') continue;
+            if ($key==='statut' ? !isset(\App\Service\InterventionWorkflow::STATES[$value]) : !ctype_digit($value)) {
+                return new JsonResponse(['error'=>'Filtre invalide.'],400);
+            }
+            $workFilters[]='i.'.$column.'=?';
+            $params[]=$value;
+        }
         $events = [];
         if ($kind !== 'indisponibilite') {
             $where = [
@@ -80,9 +95,9 @@ final class AdminPlanningController extends AbstractController
             } elseif ($availability === 'unavailable') {
                 $where[] = '(t.disponible=0 OR u.actif=0 OR u.archived_at IS NOT NULL)';
             }
-            $whereSql = implode(' AND ', $where);
+            $whereSql = implode(' AND ', array_merge($where,$workFilters));
             $items = $db->fetchAllAssociative(<<<SQL
-                SELECT i.id,i.titre,i.statut,i.date_planifiee,i.date_fin_planifiee,i.date_debut,i.date_fin,
+                SELECT i.technicien_id,i.priorite,i.id,i.titre,i.statut,i.date_planifiee,i.date_fin_planifiee,i.date_debut,i.date_fin,
                     c.nom categorie,t.id technician_id,t.matricule,u.prenom,u.nom
                 FROM intervention i
                 JOIN categorie_intervention c ON c.id=i.categorie_id
@@ -91,7 +106,7 @@ final class AdminPlanningController extends AbstractController
                 WHERE $whereSql
                 ORDER BY COALESCE(i.date_planifiee,i.date_debut),i.id
                 LIMIT 1000
-                SQL, [$end->format('Y-m-d H:i:s'), $start->format('Y-m-d H:i:s'), $start->format('Y-m-d H:i:s')]);
+                SQL, $params);
             foreach ($items as $item) {
                 $status = (string) $item['statut'];
                 $events[] = [
@@ -107,6 +122,9 @@ final class AdminPlanningController extends AbstractController
                     },
                     'extendedProps' => [
                         'kind' => 'intervention',
+                        'detailUrl'=>$this->generateUrl('admin_intervention',['id'=>$item['id']]),
+                        'editUrl'=>\App\Service\InterventionWorkflow::display($item)['slot'] ? $this->generateUrl('admin_candidates',['id'=>$item['id']]) : null,
+                        'priority'=>\App\Service\PriorityLevels::label((int)$item['priorite']),
                         'status' => $status,
                         'category' => $item['categorie'],
                         'technician' => trim(($item['prenom'] ?? '').' '.($item['nom'] ?? '')) ?: ($item['matricule'] ?? 'Non affecté'),
@@ -114,7 +132,7 @@ final class AdminPlanningController extends AbstractController
                 ];
             }
         }
-        if ($kind !== 'intervention') {
+        if ($kind !== 'intervention' && !$workFilters) {
             $where = ['d.date_debut<?', 'd.date_fin>?'];
             if ($specialty !== '') {
                 $where[] = 'EXISTS (SELECT 1 FROM technicien_specialite ts WHERE ts.technicien_id=t.id AND ts.specialite_id='.(int) $specialty.')';

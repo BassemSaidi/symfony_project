@@ -24,13 +24,14 @@ final readonly class DashboardStatistics
         $invites = $db->fetchAssociative("SELECT COUNT(CASE WHEN expires_at>? THEN 1 END) pending,
             COUNT(CASE WHEN expires_at<=? THEN 1 END) expired FROM account_invitation WHERE state='pending'", [$now, $now]);
         $stock = $db->fetchOne('SELECT COUNT(*) FROM materiel WHERE quantite_stock<=seuil_alerte');
-        $unassigned = $db->fetchOne('SELECT COUNT(*) FROM intervention WHERE technicien_id IS NULL');
+        $unassigned = $db->fetchOne('SELECT COUNT(*) FROM intervention i WHERE '.InterventionWorkflow::UNASSIGNED);
+        $late = $db->fetchOne('SELECT COUNT(*) FROM intervention i WHERE '.InterventionWorkflow::LATE,['now'=>InterventionWorkflow::now()->format('Y-m-d H:i:s')]);
         $unread = $db->fetchOne("SELECT COUNT(*) FROM notification WHERE user_id=? AND facture_id IS NULL AND type NOT IN ('facture','paiement','facturation') AND lu=0", [$admin]);
         $notifications = $db->fetchAllAssociative("SELECT titre, message, lu, created_at FROM notification WHERE user_id=? AND facture_id IS NULL AND type NOT IN ('facture','paiement','facturation') ORDER BY created_at DESC,id DESC LIMIT 5", [$admin]);
 
         $completed = ($statuses['terminee'] ?? 0) + ($statuses['cloturee'] ?? 0);
 
-        return compact('accounts','available','statuses','completed','invites','stock','unassigned','unread','notifications');
+        return compact('accounts','available','statuses','completed','invites','stock','late','unassigned','unread','notifications');
     }
 
     public function charts(string $period): array

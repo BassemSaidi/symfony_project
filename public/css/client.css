@@ -1,0 +1,139 @@
+body {overflow-wrap:anywhere}
+.shortcuts {display:none}
+@media(min-width:981px) {
+    .enhanced:not(.menu) .workspace {margin-left:68px}
+    .enhanced:not(.menu) .shortcuts {
+        position:fixed;inset:0 auto 0 0;width:68px;display:flex;align-items:center;
+        flex-direction:column;gap:12px;padding-top:18px;background:#0b1f36;overflow:auto
+    }
+    .shortcuts a {padding:12px;color:#cfdef1;border-radius:12px}
+    .shortcuts a:hover,.shortcuts a[aria-current] {color:white;background:#176de0}
+}
+[hidden],.js-only {display:none!important}
+.enhanced .js-only {display:flex!important}
+.enhanced label.js-only {display:block!important}
+:focus-visible {outline:3px solid #4793fa;outline-offset:3px}
+.flex,.line {flex-wrap:wrap}
+header.flex {flex-wrap:nowrap}
+.line {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.greeting {
+    padding:clamp(22px,3vw,44px);border-radius:24px;color:#fff;
+    background:linear-gradient(90deg,#092542 0%,#0a3055fa 37%,#0b355ca1 64%,#08284b20),url('../images/technician-hero.png') right 40% / cover;
+    box-shadow:0 8px 28px #122c4910
+}
+.greeting time {color:#aedaff}
+.greeting h1 {font-size:clamp(26px,2.5vw,38px);margin:14px 0 7px}
+.greeting p {color:#e0eeff;line-height:1.7}
+.greeting .flex {margin-top:24px}
+.primary,.secondary {padding:12px 18px;font-size:14px;border-radius:11px;font-weight:600;justify-content:center}
+.primary:disabled {opacity:.55;cursor:not-allowed}
+.secondary {border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.secondary:hover {color:var(--blue)}
+.greeting .secondary {border-color:#ffffff50;background:#ffffff12;color:white}
+.greeting .secondary:hover {background:#ffffff29}
+.cards {grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.metric {display:block;color:var(--ink);padding:18px}
+.metric:hover {border-color:var(--accent)}
+.teal {--accent:#047b85}
+.dark .teal {--accent:#68d8da}
+.upcoming {border-left:4px solid var(--blue)}
+.upcoming i {font-size:25px}
+.large.avatar {width:62px;height:62px;font-size:22px}
+.profile-grid,.fields,.choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.profile-grid .item {justify-content:space-between}
+.profile-grid h2 {margin-bottom:12px}
+.profile-grid h2 i,.review button {color:var(--blue)}
+.profile-grid .controls,.profile-grid .error[role] {grid-column:1/-1}
+label {display:block;font-size:13px;font-weight:600;margin-top:16px}
+label input:not([type=radio],[type=checkbox]),label select,textarea {
+    display:block;width:100%;margin-top:7px;background:var(--bg);color:var(--ink);
+    border:1px solid var(--line);font:inherit;font-weight:400;padding:13px;border-radius:10px
+}
+textarea {resize:vertical}
+label input[readonly] {color:var(--muted)}
+input[type=radio],input[type=checkbox] {accent-color:#176de0;width:18px;height:18px;vertical-align:middle;margin:0 6px 0 0}
+label:has(input[type=radio]),label:has(input[type=checkbox]) {cursor:pointer}
+label small {display:block;font-weight:400;margin-top:6px}
+.error {color:#bd2742;font-size:13px;display:block}
+.error:not(:empty) {margin:6px 0}
+.dark .error {color:#ff9898}
+.toast {position:fixed;right:4vw;bottom:22px;max-width:90vw;padding:16px 22px;border-radius:14px;box-shadow:0 12px 28px #09254226;background:#087a61;color:white;z-index:8}
+.wizard {width:100%;max-width:920px;margin:auto;padding:clamp(18px,3vw,36px)}
+.wizard h2 {font-size:22px;margin-bottom:8px}
+.steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps button {font-size:14px;font-weight:600;justify-content:center;color:var(--muted);padding:5px 0}
+.steps button:disabled {cursor:default}
+.steps b {background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;width:32px;height:32px;border-radius:50%}
+.steps .filled {color:var(--blue)}
+.filled b {background:#176de0;color:white;border-color:#176de0}
+progress {display:block;width:100%;height:6px;margin:18px 0 30px;border:none;accent-color:var(--blue);border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar {background:var(--bg)}
+progress::-webkit-progress-value {background:#176de0}
+.choices {margin-top:16px}
+.choices label {position:relative;border:1px solid var(--line);border-radius:16px;padding:20px 38px 20px 18px;margin:0;transition:background .18s,border .18s}
+.choices input {position:absolute;right:12px;top:18px}
+.choices i:first-of-type {display:inline-block;padding:10px;border-radius:12px;background:var(--bg);color:var(--blue);margin-right:10px}
+.choices strong {font-size:15px}
+.choices p {font-weight:400;margin-top:12px}
+.choices .bi-check-circle-fill {display:none}
+.choices label:has(:checked) .bi-check-circle-fill {display:block;position:absolute;right:18px;top:18px;color:var(--blue);background:var(--surface);border-radius:50%}
+.choices label:hover,.choices label:has(:checked),.drop.over {border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--surface))}
+.controls {justify-content:flex-end;margin-top:24px;gap:12px}
+.wizard .controls {border-top:1px solid var(--line);padding-top:20px}
+.controls button.primary {order:3}
+.cancel {margin-right:auto;order:-1;color:var(--muted)}
+.drop {text-align:center;border:2px dashed var(--line);padding:20px;border-radius:16px;cursor:pointer}
+.drop i {display:block;font-size:28px;color:var(--blue);margin-bottom:10px}
+.drop input {max-width:380px;margin:12px auto 0}
+.previews img {width:112px;height:90px;object-fit:cover;border-radius:12px;display:block;margin-top:14px}
+.previews button {font-size:12px;color:var(--blue)}
+.review {background:var(--bg);padding:18px 22px;border-radius:16px;margin:20px 0}
+.review h3 {margin:12px 0}
+.review .line:not(:first-child) {margin-top:12px;border-top:1px solid var(--line)}
+.multiline {white-space:pre-wrap}
+.success {text-align:center;padding:18px 0 32px}
+.success i {display:block;font-size:46px;color:#1cbb91;animation:appear .35s ease}
+@keyframes appear {from {opacity:0;transform:scale(.8)}}
+.tabs {gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tabs a,.pages a,.chips a,#views button {padding:8px 12px;border-radius:10px;color:var(--muted);font-weight:600;font-size:13px}
+.tabs a:hover,.pages a:hover,.chips a,#views [aria-pressed=true],.tabs [aria-current],.pages [aria-current] {color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.filters {display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:18px 0}
+.filters label {flex:1 1 125px;margin:0;min-width:0}
+.filters label:first-child {flex:2 1 230px}
+.filters label select,.filters label input:not([type=radio],[type=checkbox]) {padding:11px}
+.filters a {padding:10px;font-size:13px}
+#views {float:right;gap:2px}
+.chips {min-height:36px;margin-bottom:12px}
+.requests td,.requests th {min-width:88px}
+.requests td:nth-child(2) {min-width:150px}
+.requests td:last-child {min-width:82px}
+.requests .badge {font-size:12px;padding:6px 10px}
+.tiles .requests,.tiles tbody {display:grid;gap:14px}
+.tiles tbody {grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr))}
+.tiles thead {display:none}
+.tiles tr {border:1px solid var(--line);border-radius:16px;padding:18px}
+.tiles td {display:block;border:0;padding:6px 0}
+.tiles td:nth-child(5),.tiles td:nth-child(6) {display:inline-block}
+.tiles td strong {font-size:17px}
+[aria-busy=true] {background:repeating-linear-gradient(var(--line) 0 24px,transparent 24px 54px);min-height:170px;opacity:.6}
+[aria-busy=true]>* {visibility:hidden}
+@media(max-width:1250px) {.cards {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px) {
+    header.flex {flex-wrap:wrap}
+    .cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .cards a:last-child {grid-column:1/-1}
+    .profile-grid,.choices,.fields {grid-template-columns:minmax(0,1fr)}
+    .fields {gap:0}
+    .steps button {flex-direction:column;font-size:11px;gap:5px}
+    .steps {gap:2px}
+    .steps button:last-child {font-size:10px}
+    .greeting {background-position:70% center;background-image:linear-gradient(90deg,#082441fa,#0a3158c7),url('../images/technician-hero.png')}
+    .greeting a,.controls .primary {width:100%}
+    .controls button.primary {order:-2}
+    .controls {justify-content:space-between}
+    .tiles td:nth-child(2) {min-width:0}
+    .review {padding:12px}
+    .pages {gap:3px}
+    .pages a {padding:6px}
+}
+@media(prefers-reduced-motion:reduce) {* {animation:none!important}}

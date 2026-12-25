@@ -1,0 +1,7 @@
+<article class="panel task" {% if row.slot and row.statut!='planifiee' %}draggable="true" data-target="{{ path('admin_candidates',{id:row.id}) }}"{% endif %}>
+<div class="flex heading"><small>INT-{{ row.id }}</small>{% include 'admin/interventions/_status.html.twig' %}</div>
+<a href="{{ path('admin_intervention',{id:row.id}) }}"><strong>{{ row.titre }}</strong></a>
+<p>{{ row.client }} · {{ row.categorie }}</p><p><i class="bi bi-person"></i> {{ row.statut=='refusee'?'Non affectée':(row.technician ?: row.matricule ?: 'Non affectée') }}</p>
+<p>{{ row.date_planifiee?row.date_planifiee|date('d/m/Y H:i'):'Non planifiée' }}</p>
+{% include 'admin/interventions/_refusal.html.twig' %}
+<div class="flex heading"><span class="badge {{ levels[row.priorite].tone ?? 'gray' }}">{{ levels[row.priorite].label ?? 'Non définie' }}</span>{% if row.late %}<span class="badge red">En retard</span>{% endif %}{% include 'admin/interventions/_actions.html.twig' %}</div></article>

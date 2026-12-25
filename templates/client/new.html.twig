@@ -1,0 +1,74 @@
+{% extends 'client/layout.html.twig' %}
+{% import 'client/_fields.html.twig' as form %}
+{% set title='Nouvelle demande' %}
+{% block content %}
+<div class="heading flex"><div><h1>{{ title }}</h1><p>Étape {{ step }} sur 4</p></div><a href="{{ path('client_requests') }}">Mes demandes <i class="bi bi-arrow-right"></i></a></div>
+<form id="wizard" class="panel wizard" method="post" enctype="multipart/form-data" data-guard>
+<input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+<input type="hidden" name="revision" value="{{ revision }}">
+<div class="steps">
+{% for label in ['Catégorie','Problème','Lieu','Confirmation'] %}
+<button class="{{ loop.index<=step?'filled' }}" name="action" value="back{{ loop.index }}" formnovalidate {% if loop.index>=step %}disabled{% endif %} {% if loop.index==step %}aria-current="step"{% endif %}><b>{{ loop.index<step?'✓':loop.index }}</b>{{ label }}</button>
+{% endfor %}</div>
+<progress max="4" value="{{ step }}" aria-label="Progression"></progress>
+{% if errors %}<div role="alert" class="error">{{ errors._ ?? 'Vérifiez les champs signalés.' }}</div>{% endif %}
+{% if step==1 %}
+<h2>De quel service avez-vous besoin ?</h2>
+{% if categories %}
+<p>Sélectionnez la catégorie qui correspond à votre problème.</p>
+<label class="js-only">Rechercher une catégorie<input id="category-search" type="search" placeholder="Nom du service…"></label>
+<div class="choices">
+{% for id,c in categories %}
+{% set lower=c.nom|lower %}
+{% set icon='outil' in lower ? 'tools' : ('élect' in lower?'lightning-charge':('réseau' in lower?'router':('plomb' in lower?'droplet':('clim' in lower?'snow':('inform' in lower?'laptop':'wrench-adjustable'))))) %}
+<label><input type="radio" name="category" value="{{ id }}" required {{ (values.category ?? '')==id?'checked' }}><i class="bi bi-{{ icon }}"></i><strong>{{ c.nom }}</strong><p>{{ c.description ? c.description|slice(0,140) : 'Demander une intervention dans cette catégorie.' }}</p><i class="bi bi-check-circle-fill"></i></label>
+{% endfor %}</div>
+<p id="no-match" hidden>Aucune catégorie correspondante.</p>
+{% else %}<div class="empty"><i class="bi bi-tools"></i><strong>Aucune catégorie disponible</strong><p>La création de demandes est temporairement indisponible. Contactez votre administrateur.</p></div>{% endif %}
+<span class="error">{{ errors.category ?? '' }}</span>
+{% elseif step==2 %}
+<h2>Que se passe-t-il ?</h2><p>{{ category.nom ?? 'Catégorie indisponible' }}</p>
+{{ form.input('titre','Titre de la demande',values,errors,255,true,5) }}
+<label>Description détaillée *
+<textarea name="description" required minlength="15" maxlength="5000" rows="6" placeholder="Décrivez votre problème, les symptômes observés et les circonstances dans lesquelles il apparaît.">{{ values.description ?? '' }}</textarea>
+<span class="line"><small>15 caractères minimum</small><small id="counter"></small></span><span class="error">{{ errors.description ?? '' }}</span></label>
+<label class="drop"><i class="bi bi-cloud-arrow-up"></i>Glissez vos photos ici ou sélectionnez des fichiers
+<small>Facultatif · 5 photos maximum · 5 Mo par photo · JPEG, PNG, WebP</small>
+<input type="file" multiple name="photos[]" accept="image/jpeg,image/png,image/webp"></label>
+<span class="error" id="file-error" role="alert">{{ errors.photos ?? '' }}</span>
+<div class="flex previews" id="existing">{% for file in files %}<div><img src="{{ path('client_preview',{slot:loop.index0}) }}" alt="Photo {{ loop.index }}"><button name="action" value="remove{{ loop.index0 }}" formnovalidate>Retirer</button></div>{% endfor %}</div>
+<div class="flex previews" id="previews" aria-live="polite"></div>
+{% elseif step==3 %}
+<h2>Où faut-il intervenir ?</h2><p>Ce choix ne modifie pas votre profil.</p>
+<div class="sources flex" data-saved="{{ saved|json_encode|e('html_attr') }}">
+{% if saved.adresse %}<label><input type="radio" name="source" value="saved" {{ values.source=='saved'?'checked' }}> Mon adresse enregistrée</label>{% endif %}
+<label><input type="radio" name="source" value="other" {{ values.source=='other' or not saved.adresse?'checked' }}> Une autre adresse</label>
+</div><span class="error">{{ errors.source ?? '' }}</span>
+{{ form.input('adresse','Adresse complète',values,errors,255,true,5) }}
+<div class="fields">
+<label>Gouvernorat *<select name="region" required><option value="">Sélectionner</option>{% for region in regions %}<option {{ region==(values.region ?? '')?'selected' }}>{{ region }}</option>{% endfor %}</select><span class="error">{{ errors.region ?? '' }}</span></label>
+{{ form.input('ville','Ville',values,errors,100,true,2) }}{{ form.input('code_postal','Code postal',values,errors,4,false,4) }}
+{{ form.input('telephone','Téléphone de contact',values,errors,20,true) }}
+{{ form.input('complement','Complément d’adresse',values,errors,150) }}{{ form.input('acces','Informations d’accès',values,errors,300) }}</div>
+{% else %}
+<h2>Vérifiez votre demande</h2>
+<div class="review">
+<div class="line"><h3>Catégorie · {{ category.nom }}</h3><button name="action" value="back1" formnovalidate>Modifier</button></div>
+<p>Priorité · {{ levels[category.priorite_defaut].label ?? 'Non définie' }}</p>
+<div class="line"><h3>{{ values.titre }}</h3><button name="action" value="back2" formnovalidate>Modifier</button></div>
+<p class="multiline">{{ values.description }}</p>
+<div class="line"><h3>Coordonnées</h3><a href="{{ path('client_profile') }}">Modifier le profil</a></div>
+<p>{{ name }} · {{ profile.email }} · {{ values.telephone }}</p>
+<div class="line"><h3>Lieu de l’intervention</h3><button name="action" value="back3" formnovalidate>Modifier</button></div>
+{% include 'client/_address.html.twig' with {place:values} %}
+<div class="line"><h3>Photos ({{ files|length }})</h3><button name="action" value="back2" formnovalidate>Modifier</button></div>
+<div class="previews flex">{% for file in files %}<img src="{{ path('client_preview',{slot:loop.index0}) }}" alt="Photo {{ loop.index }}">{% endfor %}</div>
+</div>
+<label><input type="checkbox" name="confirm" value="yes" required> Je confirme l’exactitude des informations fournies.</label><span class="error">{{ errors.confirm ?? '' }}</span>
+{% endif %}
+<div class="controls flex">
+<button type="submit" class="primary" name="action" value="{{ step==4?'send':'next' }}" {{ step==1 and not categories?'disabled' }}>{{ step==4?'Envoyer ma demande':'Suivant' }} <i class="bi bi-arrow-right"></i></button>
+{% if step>1 %}<button class="secondary" name="action" value="back{{ step-1 }}" formnovalidate>Précédent</button>{% endif %}
+<button class="cancel" name="action" value="cancel" formnovalidate>Annuler</button></div>
+</form>
+{% endblock %}

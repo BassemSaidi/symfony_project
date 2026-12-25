@@ -8,6 +8,8 @@
 ['person-check','Disponibles',available,'Fiches techniciens actives','green'],
 ['envelope','Invitations en attente',invites.pending,'Liens encore valides','orange'],
 ['arrow-repeat','En cours',statuses.en_cours ?? 0,'Interventions démarrées','blue'],
+['arrow-repeat','À réaffecter',statuses.refusee ?? 0,'Interventions refusées','red'],
+['alarm','En retard',late,'Échéance prévue dépassée','orange'],
 ['boxes','Stock critique',stock,'Au seuil ou en dessous','red']
 ] %}
 <section><div class="flex heading"><h2>Vue d’ensemble</h2><button id="more" aria-expanded="false">Tous les indicateurs <i class="bi bi-chevron-down"></i></button></div>

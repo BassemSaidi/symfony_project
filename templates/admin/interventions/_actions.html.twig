@@ -1,0 +1,6 @@
+<details class="ops"><summary title="Actions" aria-label="Actions INT-{{ row.id }}"><i class="bi bi-three-dots"></i></summary>
+<a href="{{ path('admin_intervention',{id:row.id}) }}">Consulter</a>
+{% if row.editable %}<a href="{{ path('admin_intervention',{id:row.id}) }}#priority">Modifier la priorité</a>
+{% if row.slot %}<a href="{{ path('admin_candidates',{id:row.id}) }}">{{ actions[row.slot] }}</a>{% endif %}
+<a href="{{ path('admin_intervention',{id:row.id}) }}#cancel">Annuler la demande</a>{% endif %}
+<a href="{{ path('admin_intervention_history',{id:row.id}) }}#history">Historique</a></details>

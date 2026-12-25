@@ -1,0 +1,9 @@
+<div class="flex chips"><strong>{{ total }} résultat{{ total>1?'s' }}</strong>
+{% for k,label in {q:filters.q,category:categories[filters.category] ?? '',priority:levels[filters.priority].label ?? '',status:states[filters.status][0] ?? '',from:filters.from,to:filters.to} %}
+{% if label is not same as('') %}<a href="{{ path('client_requests',filters|merge({(k):k=='status'?'all':(k in ['priority','category']?0:'')})) }}" title="Retirer ce filtre">{{ label }} ×</a>{% endif %}
+{% endfor %}</div>
+{% include 'client/_rows.html.twig' %}
+{% if pages>1 %}<div class="flex pages">
+{% if page>1 %}<a href="{{ path('client_requests',filters|merge({page:page-1})) }}">Précédente</a>{% endif %}
+{% for n in max(1,page-2)..min(pages,page+2) %}<a href="{{ path('client_requests',filters|merge({page:n})) }}" {% if page==n %}aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}
+{% if page<pages %}<a href="{{ path('client_requests',filters|merge({page:page+1})) }}">Suivante</a>{% endif %}</div>{% endif %}

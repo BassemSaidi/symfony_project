@@ -29,8 +29,8 @@ final class DatabaseCheckCommand extends Command
         }
         sort($tables);
         $io->table(['Table','Rows','Foreign keys'], $tables);
-        if (count($tables)!==9 || $relations!==10) {
-            $io->error('Expected 9 business tables and 10 foreign keys.');
+        if (count($tables)!==13 || $relations!==17) {
+            $io->error('Expected 13 business tables and 17 foreign keys.');
             return self::FAILURE;
         }
         $rows = $db->fetchAllNumeric('SELECT i.id, i.statut, c.nom, t.matricule, f.numero, f.montant_ttc
@@ -38,7 +38,7 @@ final class DatabaseCheckCommand extends Command
             LEFT JOIN technicien t ON t.id=i.technicien_id
             LEFT JOIN facture f ON f.intervention_id=i.id ORDER BY i.id DESC LIMIT 10');
         if ($rows) $io->table(['ID','Status','Category','Technician','Invoice','Total'], $rows);
-        $io->success('9 business tables and 10 foreign keys.');
+        $io->success('13 business tables and 17 foreign keys.');
         return self::SUCCESS;
     }
 }

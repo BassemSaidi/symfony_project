@@ -1,0 +1,14 @@
+{% extends 'client/layout.html.twig' %}
+{% set title='INT-' ~ row.id %}
+{% block content %}
+<section class="panel wizard">
+{% if sent %}<div class="success" role="status"><i class="bi bi-check-circle-fill"></i><h1>Votre demande a été envoyée avec succès !</h1><p>Notre équipe prendra connaissance de votre demande et procédera à son traitement.</p></div>{% endif %}
+<div class="line"><h2>{{ title }} · {{ row.titre }}</h2>{% include 'client/_status.html.twig' %}</div>
+<p>{{ row.categorie }} · {{ levels[row.priorite].label ?? 'Non définie' }} · {{ row.date_demande|date('d/m/Y H:i') }}</p>
+{% if row.date_planifiee %}<p>Intervention prévue le {{ row.date_planifiee|date('d/m/Y à H:i') }}</p>{% endif %}
+<div class="review"><h3>Problème signalé</h3><p class="multiline">{{ row.description }}</p><h3>Lieu de l’intervention</h3>
+{% if row.details %}{% include 'client/_address.html.twig' with {place:row.details} %}<p>{{ row.details.telephone }}</p>
+<div class="previews flex">{% for file in row.details.files %}<a href="{{ path('client_photo',{id:row.id,slot:loop.index0}) }}"><img src="{{ path('client_photo',{id:row.id,slot:loop.index0}) }}" alt="Ouvrir la photo {{ loop.index }}"></a>{% endfor %}</div>
+{% else %}<p>{{ row.adresse_intervention }}</p>{% endif %}</div>
+<div class="flex controls"><a class="primary" href="{{ path('client_requests') }}">Consulter mes demandes</a><a class="secondary" href="{{ path('client_new') }}">Créer une autre demande</a><a href="{{ path('space_client') }}">Retour au tableau de bord</a></div></section>
+{% endblock %}

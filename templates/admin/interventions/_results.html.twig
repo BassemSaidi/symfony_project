@@ -1,0 +1,25 @@
+<div class="flex chips"><strong>{{ total }} intervention{{ total>1?'s' }}</strong>
+{% for key,value in filters %}{% if key not in ['sort','size'] %}
+<a href="{{ path(key=='statut'?'admin_interventions':route,filters|merge({(key):''})) }}">{{ options[key][value] ?? (key=='statut' ? states[value][0] : (key=='priorite'?levels[value].label:({retard:'Retard',urgente:'Urgentes',creation:'Création',planning:'Planning',q:'Recherche',affectation:'Affectation'}[key] ?? key) ~ ' · ' ~ value)) }} ×</a>
+{% endif %}{% endfor %}</div>
+{% if rows %}
+<div class="scroll table-view"><table><thead><tr>{% for name in ['Réf.','Titre','Client','Catégorie','Priorité','Technicien','Demande','Planification','Statut','Actions'] %}<th>{{ name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>
+<td><a href="{{ path('admin_intervention',{id:row.id}) }}">INT-{{ row.id }}</a></td><td><strong>{{ row.titre }}</strong>{% if row.late %}<span class="badge red">En retard</span>{% endif %}{% include 'admin/interventions/_refusal.html.twig' %}</td>
+<td>{{ row.client ?: 'Non renseigné' }}</td><td>{{ row.categorie }}</td><td><span class="badge {{ levels[row.priorite].tone ?? 'gray' }}">{{ levels[row.priorite].label ?? 'Non définie' }}</span></td>
+<td>{{ row.statut=='refusee'?'Non affectée':(row.technician ?: row.matricule ?: 'Non affectée') }}</td><td>{{ row.date_demande|date('d/m/Y') }}</td><td>{{ row.date_planifiee ? row.date_planifiee|date('d/m/Y H:i'):'—' }}</td>
+<td>{% include 'admin/interventions/_status.html.twig' %}</td>
+<td>{% include 'admin/interventions/_actions.html.twig' %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card-view">{% for row in rows %}{% include 'admin/interventions/_card.html.twig' %}{% endfor %}</div>
+<div class="board"><small>Répartition de la page actuelle · déposez une demande sur « Planifiée » pour choisir son créneau.</small>
+<div class="lanes">{% for k,state in states %}{% if k!='cloturee' %}
+{% set group=rows|filter(r=>r.statut==k or (k=='terminee' and r.statut=='cloturee')) %}
+<section class="lane {{ state[1] }}" data-lane="{{ k }}"><h3>{{ k=='refusee'?'À réaffecter':state[0] }} · {{ group|length }}</h3>
+{% for row in group %}{% include 'admin/interventions/_card.html.twig' %}{% endfor %}</section>
+{% endif %}{% endfor %}</div></div>
+<div class="flex pages">
+{% if page>1 %}<a href="{{ path(route,filters|merge({page:page-1})) }}">Précédente</a>{% endif %}
+{% for n in max(1,page-2)..min(pages,page+2) %}<a class="{{ page==n?'selected' }}" href="{{ path(route,filters|merge({page:n})) }}">{{ n }}</a>{% endfor %}
+{% if page<pages %}<a href="{{ path(route,filters|merge({page:page+1})) }}">Suivante</a>{% endif %}
+</div>
+{% else %}<div class="empty"><i class="bi bi-inbox"></i>{{ refused?'Aucune intervention à réaffecter.':'Aucune demande pour ces critères.' }}<a href="{{ path('admin_interventions') }}">Toutes les interventions</a></div>{% endif %}

@@ -40,7 +40,6 @@ final class LandingController extends AbstractController
         throw $this->createAccessDeniedException();
     }
 
-    #[Route('/client/dashboard', name: 'space_client', defaults: ['label'=>'Client'], methods: ['GET'])]
     #[Route('/technicien/dashboard', name: 'space_technicien', defaults: ['label'=>'Technicien'], methods: ['GET'])]
     public function dashboard(string $label): Response
     {

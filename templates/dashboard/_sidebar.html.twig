@@ -1,7 +1,7 @@
 {% set groups = {
 'Général':[['grid-1x2-fill','Tableau de bord',path('space_admin')]],
 'Utilisateurs':[['people','Gestion des utilisateurs',path('admin_users')],['person','Clients',path('admin_clients')],['person-gear','Techniciens',path('admin_technicians')],['award','Spécialités',path('admin_specialites')],['envelope','Invitations',path('invitations')]],
-'Interventions':[['clipboard-check','Toutes les interventions',path('space_admin') ~ '#interventions'],['tags','Catégories',path('admin_categories')],['calendar3','Planning',path('admin_planning')],['calendar2-week','Disponibilités',path('admin_disponibilites')],['diagram-3','Affectations']],
+'Interventions':[['clipboard-check','Gestion des interventions',path('admin_interventions')],['tags','Catégories',path('admin_categories')],['calendar3','Planning',path('admin_planning')],['calendar2-week','Disponibilités',path('admin_disponibilites')],['arrow-repeat','Interventions à réaffecter',path('admin_reassign')]],
 'Ressources':[['tools','Matériel'],['boxes','Gestion du stock']],
 'Communication':[['bell','Notifications',path('space_admin') ~ '#notifications']],
 'Paramètres':[['person-circle','Mon profil'],['gear','Paramètres']]
